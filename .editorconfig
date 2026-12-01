@@ -1,0 +1,14 @@
+# top-most EditorConfig file
+root = true
+
+[*]
+# Unix-style newlines
+end_of_line = lf
+# Newline ending every file
+insert_final_newline = true
+
+[{Makefile,*.mk}]
+# Tab indentation
+indent_style = tab
+
+# C,C++ is managed by the .clang-format

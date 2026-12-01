@@ -1,0 +1,4 @@
+[submodule "mstd"]
+	path = mstd
+	url = git@github.com:kostr2010/mstd.git
+	branch = master
