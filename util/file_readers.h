@@ -35,7 +35,7 @@ mstd_arr (char) read_char_buffer (const char *fname)
         assert (fsize > 0);
         CHECK_NEQ (-1, fseek (ifile, 0L, SEEK_SET));
 
-        chbuf = mstd_arr_new (char, get_stdlib_allocator ());
+        chbuf = mstd_arr_new (char, stdlib_alloc ());
         CHECK_NONNULL (chbuf);
         chbuf = mstd_arr_fit (chbuf, fsize * sizeof (char));
         CHECK_NONNULL (chbuf);
@@ -63,7 +63,7 @@ mstd_arr (int) read_int_buffer (const char *fname)
 
         int is_composing_number = 0;
         char *cur_number_start = NULL;
-        ibuf = mstd_arr_new (int, get_stdlib_allocator ());
+        ibuf = mstd_arr_new (int, stdlib_alloc ());
         for (char *ptr = chbuf; ptr < chbuf + mstd_arr_len (chbuf); ptr++)
             {
                 char c = *ptr;

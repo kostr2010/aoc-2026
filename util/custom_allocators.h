@@ -3,16 +3,7 @@
 
 #include "mstd/include/mstd_alloc.h"
 
-void *stdlib_alloc (void *_Nullable resource, size_t align,
-                    size_t bytes_count);
-
-void stdlib_free (void *_Nullable ptr, void *_Nullable resource,
-                  size_t bytes_count_old);
-
-void *stdlib_realloc (void *_Nullable ptr, void *_Nullable resource,
-                      size_t bytes_count_old, size_t bytes_count_new);
-
-mstd_alloc get_stdlib_allocator (void);
+mstd_alloc stdlib_alloc (void);
 
 #endif // AOC_2026_UTIL_CUSTOM_ALLOCATORS_H
 
@@ -23,7 +14,7 @@ mstd_alloc get_stdlib_allocator (void);
 #include "mstd/include/mstd_macro.h"
 
 void *
-stdlib_alloc (void *_Nullable resource, size_t align, size_t bytes_count)
+stdlib_alloc_alloc (void *_Nullable resource, size_t align, size_t bytes_count)
 {
     MSTD_MACRO_UNUSED_VAR (resource);
     MSTD_MACRO_UNUSED_VAR (align);
@@ -31,8 +22,8 @@ stdlib_alloc (void *_Nullable resource, size_t align, size_t bytes_count)
 }
 
 void
-stdlib_free (void *_Nullable ptr, void *_Nullable resource,
-             size_t bytes_count_old)
+stdlib_alloc_free (void *_Nullable ptr, void *_Nullable resource,
+                   size_t bytes_count_old)
 {
     MSTD_MACRO_UNUSED_VAR (resource);
     MSTD_MACRO_UNUSED_VAR (bytes_count_old);
@@ -40,8 +31,8 @@ stdlib_free (void *_Nullable ptr, void *_Nullable resource,
 }
 
 void *
-stdlib_realloc (void *_Nullable ptr, void *_Nullable resource,
-                size_t bytes_count_old, size_t bytes_count_new)
+stdlib_alloc_realloc (void *_Nullable ptr, void *_Nullable resource,
+                      size_t bytes_count_old, size_t bytes_count_new)
 {
 
     MSTD_MACRO_UNUSED_VAR (resource);
@@ -50,13 +41,13 @@ stdlib_realloc (void *_Nullable ptr, void *_Nullable resource,
 }
 
 mstd_alloc
-get_stdlib_allocator (void)
+stdlib_alloc (void)
 {
     return (mstd_alloc){
         .resource = NULL,
-        .alloc = stdlib_alloc,
-        .free = stdlib_free,
-        .realloc = stdlib_realloc,
+        .alloc = stdlib_alloc_alloc,
+        .free = stdlib_alloc_free,
+        .realloc = stdlib_alloc_realloc,
     };
 }
 

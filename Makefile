@@ -16,10 +16,7 @@ $(OUTDIR)/%.o : $(CURDIR)/%.c
 $(OUTDIR)/% : $(OUTDIR)/%.o
 	$(CC) $(CFLAGS) -o $@ $<
 
-day1: $(OUTDIR)/1/main
-	$<
-
-day2: $(OUTDIR)/2/main
+day% : $(OUTDIR)/%/main
 	$<
 
 # Keep intermediate files

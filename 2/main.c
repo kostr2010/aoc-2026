@@ -11,6 +11,12 @@
 #define AOC_2026_UTIL_CUSTOM_ALLOCATORS_IMPL
 #include "util/custom_allocators.h"
 
+#define AOC_2026_UTIL_TEST_UTILS_IMPL
+#include "util/test_utils.h"
+
+#define AOC_2026_UTIL_STRING_VIEW_IMPL
+#include "util/string_view.h"
+
 #define MSTD_ALGO_IMPL
 #include "mstd/include/mstd_algo.h"
 
@@ -20,8 +26,8 @@
 #define MSTD_ARR_IMPL
 #include "mstd/include/mstd_arr.h"
 
-#define MSTD_SPAN_IMPL
-#include "mstd/include/mstd_span.h"
+#define MSTD_VIEW_IMPL
+#include "mstd/include/mstd_view.h"
 
 enum Waypoint
 {
@@ -40,7 +46,7 @@ static const Waypoint WAYPOINT_PATTERN[] = { WAYPOINT_R, WAYPOINT_O,
 
 // Non-mutating
 int
-solution_1_part_1 (char *begin, size_t count)
+part_1 (const char *begin, size_t count)
 {
     CHECK_NONNULL (begin);
     CHECK_NEQ (0, count);
@@ -48,7 +54,7 @@ solution_1_part_1 (char *begin, size_t count)
     int distance = 0;
     size_t from_pattern_idx = 0;
 
-    for (char *i = begin; i < begin + count; ++i)
+    for (const char *i = begin; i < begin + count; ++i)
         {
             CHECK_NONNULL (i);
             Waypoint cur = *i;
@@ -66,7 +72,7 @@ solution_1_part_1 (char *begin, size_t count)
 
 // Non-mutating
 int
-solution_1_part_2 (char *begin, size_t count)
+part_2 (const char *begin, size_t count)
 {
     CHECK_NONNULL (begin);
     CHECK_NEQ (0, count);
@@ -77,7 +83,7 @@ solution_1_part_2 (char *begin, size_t count)
         [WAYPOINT_G] = 0, [WAYPOINT_B] = 0, [WAYPOINT_V] = 0,
     };
 
-    for (char *i = begin; i < begin + count; ++i)
+    for (const char *i = begin; i < begin + count; ++i)
         {
             CHECK_NONNULL (i);
             Waypoint cur = *i;
@@ -130,29 +136,21 @@ solution_1_part_2 (char *begin, size_t count)
 }
 
 static void
-test_solution_1_part_1 (const char *fname_in, const char *fname_out)
+test_part_1 (const char fname_in[], const char fname_out[])
 {
-    mstd_arr (char) command_seq_buf = NULL;
     int actual;
+    mstd_arr (char) command_seq_buf = NULL;
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),
                       mstd_arr_delete (command_seq_buf))
     {
         size_t command_seq_len = mstd_arr_len (command_seq_buf);
-        mstd_span sp = mstd_span_new (char, command_seq_buf, command_seq_len);
-        while (!isalpha (*(char *)mstd_span_front (sp)))
-            {
-                sp = mstd_span_remove_first_n (sp, 1);
-            }
-        while (!isalpha (*(char *)mstd_span_back (sp)))
-            {
-                sp = mstd_span_remove_last_n (sp, 1);
-            }
-        actual = solution_1_part_1 ((char *)mstd_span_front (sp),
-                                    mstd_span_len (sp));
+        mstd_view vw = mstd_view_new (char, command_seq_buf, command_seq_len);
+        vw = trim_view (vw);
+        actual = part_1 ((char *)mstd_view_front (vw), mstd_view_len (vw));
     }
 
-    mstd_arr (int) expected_buf = NULL;
     int expected;
+    mstd_arr (int) expected_buf = NULL;
     MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
@@ -163,70 +161,22 @@ test_solution_1_part_1 (const char *fname_in, const char *fname_out)
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
 
-MSTD_TEST (solution_1_part_1_input_1)
-{
-    MSTD_MACRO_UNUSED_VAR (env);
-
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_1/in1.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_1/out1.txt";
-
-    test_solution_1_part_1 (fname_in, fname_out);
-}
-
-MSTD_TEST (solution_1_part_1_input_2)
-{
-    MSTD_MACRO_UNUSED_VAR (env);
-
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_1/in2.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_1/out2.txt";
-
-    test_solution_1_part_1 (fname_in, fname_out);
-}
-
-MSTD_TEST (solution_1_part_1_input_3)
-{
-    MSTD_MACRO_UNUSED_VAR (env);
-
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_1/in3.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_1/out3.txt";
-
-    test_solution_1_part_1 (fname_in, fname_out);
-}
-
-MSTD_TEST (solution_1_part_1_input_4)
-{
-    MSTD_MACRO_UNUSED_VAR (env);
-
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_1/in4.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_1/out4.txt";
-
-    test_solution_1_part_1 (fname_in, fname_out);
-}
-
 static void
-test_solution_1_part_2 (const char *fname_in, const char *fname_out)
+test_part_2 (const char fname_in[], const char fname_out[])
 {
-    mstd_arr (char) command_seq_buf = NULL;
     int actual;
+    mstd_arr (char) command_seq_buf = NULL;
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),
                       mstd_arr_delete (command_seq_buf))
     {
         size_t command_seq_len = mstd_arr_len (command_seq_buf);
-        mstd_span sp = mstd_span_new (char, command_seq_buf, command_seq_len);
-        while (!isalpha (*(char *)mstd_span_front (sp)))
-            {
-                sp = mstd_span_remove_first_n (sp, 1);
-            }
-        while (!isalpha (*(char *)mstd_span_back (sp)))
-            {
-                sp = mstd_span_remove_last_n (sp, 1);
-            }
-        actual = solution_1_part_2 ((char *)mstd_span_front (sp),
-                                    mstd_span_len (sp));
+        mstd_view vw = mstd_view_new (char, command_seq_buf, command_seq_len);
+        vw = trim_view (vw);
+        actual = part_2 (mstd_view_front (vw), mstd_view_len (vw));
     }
 
-    mstd_arr (int) expected_buf = NULL;
     int expected;
+    mstd_arr (int) expected_buf = NULL;
     MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
@@ -237,100 +187,117 @@ test_solution_1_part_2 (const char *fname_in, const char *fname_out)
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
 
-MSTD_TEST (solution_1_part_2_input_1)
+MSTD_TEST (part_1_input_1)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_2/in1.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_2/out1.txt";
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in1.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out1.txt";
 
-    test_solution_1_part_2 (fname_in, fname_out);
+    test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (solution_1_part_2_input_2)
+MSTD_TEST (part_1_input_2)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_2/in2.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_2/out2.txt";
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in2.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out2.txt";
 
-    test_solution_1_part_2 (fname_in, fname_out);
+    test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (solution_1_part_2_input_3)
+MSTD_TEST (part_1_input_3)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_2/in3.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_2/out3.txt";
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in3.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out3.txt";
 
-    test_solution_1_part_2 (fname_in, fname_out);
+    test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (solution_1_part_2_input_4)
+MSTD_TEST (part_1_input_4)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/test/part_2/in4.txt";
-    const char *fname_out = "/home/kostr2010/aoc-2026/2/test/part_2/out4.txt";
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in4.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out4.txt";
 
-    test_solution_1_part_2 (fname_in, fname_out);
+    test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST_SUITE (tests, solution_1_part_1_input_1, solution_1_part_1_input_2,
-                 solution_1_part_1_input_3, solution_1_part_1_input_4,
-                 solution_1_part_2_input_1, solution_1_part_2_input_2,
-                 solution_1_part_2_input_3, solution_1_part_2_input_4);
-
-static void
-pretest (mstd_test test, void *env, mstd_test_params params)
+MSTD_TEST (part_2_input_1)
 {
     MSTD_MACRO_UNUSED_VAR (env);
-    MSTD_MACRO_UNUSED_VAR (params);
-    printf ("Running test %s \n", test.name);
+
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in1.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out1.txt";
+
+    test_part_2 (fname_in, fname_out);
 }
 
-static void
-posttest (mstd_test test, void *env, mstd_test_params params)
+MSTD_TEST (part_2_input_2)
 {
     MSTD_MACRO_UNUSED_VAR (env);
-    MSTD_MACRO_UNUSED_VAR (params);
-    printf ("Finished test %s \n", test.name);
+
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in2.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out2.txt";
+
+    test_part_2 (fname_in, fname_out);
 }
+
+MSTD_TEST (part_2_input_3)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in3.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out3.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_4)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in4.txt";
+    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out4.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST_SUITE (tests, part_1_input_1, part_1_input_2, part_1_input_3,
+                 part_1_input_4, part_2_input_1, part_2_input_2,
+                 part_2_input_3, part_2_input_4);
 
 int
 main ()
 {
     if (0
-        != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE, pretest,
-                                posttest))
+        != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE,
+                                simple_pretest, simple_posttest))
         {
             return EXIT_FAILURE;
         }
 
-    int part_1;
-    int part_2;
+    int res_part_1;
+    int res_part_2;
     mstd_arr (char) command_seq_buf = NULL;
-    const char *fname_in = "/home/kostr2010/aoc-2026/2/input/in.txt";
+    const char fname_in[] = "/home/kostr2010/aoc-2026/2/input/in.txt";
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),
                       mstd_arr_delete (command_seq_buf))
     {
         size_t command_seq_len = mstd_arr_len (command_seq_buf);
-        mstd_span sp = mstd_span_new (char, command_seq_buf, command_seq_len);
-        while (!isalpha (*(char *)mstd_span_front (sp)))
-            {
-                sp = mstd_span_remove_first_n (sp, 1);
-            }
-        while (!isalpha (*(char *)mstd_span_back (sp)))
-            {
-                sp = mstd_span_remove_last_n (sp, 1);
-            }
-        part_1 = solution_1_part_1 ((char *)mstd_span_front (sp),
-                                    mstd_span_len (sp));
-        part_2 = solution_1_part_2 ((char *)mstd_span_front (sp),
-                                    mstd_span_len (sp));
+        mstd_view vw = mstd_view_new (char, command_seq_buf, command_seq_len);
+        vw = trim_view (vw);
+        res_part_1 = part_1 (mstd_view_front (vw), mstd_view_len (vw));
+        res_part_2 = part_2 (mstd_view_front (vw), mstd_view_len (vw));
     }
 
-    printf ("%d\n", part_1);
-    printf ("%d\n", part_2);
+    printf ("%d\n", res_part_1);
+    printf ("%d\n", res_part_2);
+
+    CHECK_EQ (res_part_1, 3625);
+    CHECK_EQ (res_part_2, 6007);
 }
