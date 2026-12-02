@@ -19,6 +19,9 @@ $(OUTDIR)/% : $(OUTDIR)/%.o
 day1: $(OUTDIR)/1/main
 	$<
 
+day2: $(OUTDIR)/2/main
+	$<
+
 # Keep intermediate files
 .SECONDARY:
 

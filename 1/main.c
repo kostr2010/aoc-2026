@@ -1,13 +1,16 @@
-#include <assert.h>
-#include <ctype.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#define AOC_2026_UTIL_CUSTOM_ALLOCATORS_IMPL
-#include "util/custom_allocators.h"
+#include "util/macros.h"
 
 #include "mstd/include/mstd_macro.h"
+
+#define AOC_2026_UTIL_FILE_READERS_IMPL
+#include "util/file_readers.h"
+
+#define AOC_2026_UTIL_CUSTOM_ALLOCATORS_IMPL
+#include "util/custom_allocators.h"
 
 #define MSTD_ALGO_IMPL
 #include "mstd/include/mstd_algo.h"
@@ -20,10 +23,6 @@
 
 #define N_MOST_COMMON 3
 #define N_LEAST_COMMON 3
-
-#define CHECK_EQ(l, r) assert ((l) == (r))
-#define CHECK_NEQ(l, r) assert ((l) != (r))
-#define CHECK_NONNULL(v) CHECK_NEQ (NULL, (v))
 
 struct Result
 {
@@ -140,66 +139,6 @@ solution_2 (int *begin, size_t count)
 #undef WINDOW_SIZE
 }
 
-static int *
-parse_input (const char *fname)
-{
-    CHECK_NONNULL (fname);
-    FILE *ifile = fopen (fname, "r");
-    CHECK_NONNULL (ifile);
-
-    CHECK_NEQ (-1, fseek (ifile, 0L, SEEK_SET));
-    CHECK_NEQ (-1, fseek (ifile, 0L, SEEK_END));
-    long fsize = ftell (ifile);
-    assert (fsize > 0);
-    CHECK_NEQ (-1, fseek (ifile, 0L, SEEK_SET));
-
-    char *buffer = (char *)malloc (fsize * sizeof (char));
-    CHECK_NONNULL (buffer);
-
-    size_t count = fread (buffer, sizeof (char), fsize, ifile);
-    CHECK_EQ (fsize, (long)count);
-
-    int is_composing_number = 0;
-    char *cur_number_start = NULL;
-    mstd_alloc alloc = get_stdlib_allocator ();
-    int *ids = mstd_arr_new (int, alloc);
-    for (char *ptr = buffer; ptr < buffer + fsize; ptr++)
-        {
-            char c = *ptr;
-            if (isspace (c))
-                {
-                    if (is_composing_number)
-                        {
-                            is_composing_number = 0;
-                            ids = mstd_arr_fit_at_least (ids, 1);
-                            int cur_number_multiplier = 1;
-                            for (int i = 1; i < ptr - cur_number_start; ++i)
-                                {
-                                    cur_number_multiplier *= 10;
-                                }
-                            int cur_number = 0;
-                            for (char *i = cur_number_start; i < ptr; ++i)
-                                {
-                                    cur_number
-                                        += (*i - '0') * cur_number_multiplier;
-                                    cur_number_multiplier /= 10;
-                                }
-                            mstd_arr_push (ids, cur_number);
-                        }
-                    continue;
-                }
-            assert (isdigit (c));
-            if (is_composing_number == 0)
-                {
-                    is_composing_number = 1;
-                    cur_number_start = ptr;
-                }
-        }
-    CHECK_EQ (0, is_composing_number);
-
-    return ids;
-}
-
 struct TestEnv
 {
     const char *test_fname;
@@ -207,13 +146,13 @@ struct TestEnv
 };
 typedef struct TestEnv TestEnv;
 
-MSTD_TEST (solution_1_test_input)
+MSTD_TEST (solution_1_input_1)
 {
     TestEnv *tenv = (TestEnv *)env;
 
     Result expected;
     int *input = NULL;
-    MSTD_MACRO_SCOPE (input = parse_input (tenv->expected_fname),
+    MSTD_MACRO_SCOPE (input = read_int_buffer (tenv->expected_fname),
                       mstd_arr_delete (input))
     {
         MSTD_TEST_ASSERT_NONNULL (input);
@@ -223,7 +162,7 @@ MSTD_TEST (solution_1_test_input)
     }
 
     Result actual;
-    MSTD_MACRO_SCOPE (input = parse_input (tenv->test_fname),
+    MSTD_MACRO_SCOPE (input = read_int_buffer (tenv->test_fname),
                       mstd_arr_delete (input))
     {
         MSTD_TEST_ASSERT_NONNULL (input);
@@ -235,13 +174,13 @@ MSTD_TEST (solution_1_test_input)
     MSTD_TEST_ASSERT_EQ (actual.part_2, expected.part_2);
 }
 
-MSTD_TEST (solution_2_test_input)
+MSTD_TEST (solution_2_input_1)
 {
     TestEnv *tenv = (TestEnv *)env;
 
     Result expected;
     int *input = NULL;
-    MSTD_MACRO_SCOPE (input = parse_input (tenv->expected_fname),
+    MSTD_MACRO_SCOPE (input = read_int_buffer (tenv->expected_fname),
                       mstd_arr_delete (input))
     {
         MSTD_TEST_ASSERT_NONNULL (input);
@@ -251,7 +190,7 @@ MSTD_TEST (solution_2_test_input)
     }
 
     Result actual;
-    MSTD_MACRO_SCOPE (input = parse_input (tenv->test_fname),
+    MSTD_MACRO_SCOPE (input = read_int_buffer (tenv->test_fname),
                       mstd_arr_delete (input))
     {
         MSTD_TEST_ASSERT_NONNULL (input);
@@ -263,7 +202,7 @@ MSTD_TEST (solution_2_test_input)
     MSTD_TEST_ASSERT_EQ (actual.part_2, expected.part_2);
 }
 
-MSTD_TEST_SUITE (tests, solution_1_test_input /*, solution_2_test_input*/);
+MSTD_TEST_SUITE (tests, solution_1_input_1 /*, solution_2_input_1*/);
 
 static void
 pretest (mstd_test test, void *env, mstd_test_params params)
@@ -287,15 +226,18 @@ main (void)
     TestEnv tenv
         = { .test_fname = "/home/kostr2010/aoc-2026/1/test/in.txt",
             .expected_fname = "/home/kostr2010/aoc-2026/1/test/out.txt" };
-    mstd_test_suite_run (tests, &tenv, MSTD_TEST_PARAMS_NONE, pretest,
-                         posttest);
+    if (0
+        != mstd_test_suite_run (tests, &tenv, MSTD_TEST_PARAMS_NONE, pretest,
+                                posttest))
+        {
+            return EXIT_FAILURE;
+        }
 
     const char *input_fname = "/home/kostr2010/aoc-2026/1/input/in.txt";
 
-    int *input = NULL;
-
     Result res_solution_1;
-    MSTD_MACRO_SCOPE (input = parse_input (input_fname),
+    int *input = NULL;
+    MSTD_MACRO_SCOPE (input = read_int_buffer (input_fname),
                       mstd_arr_delete (input))
     {
         CHECK_NONNULL (input);
@@ -304,7 +246,7 @@ main (void)
     }
 
     Result res_solution_2;
-    MSTD_MACRO_SCOPE (input = parse_input (input_fname),
+    MSTD_MACRO_SCOPE (input = read_int_buffer (input_fname),
                       mstd_arr_delete (input))
     {
         CHECK_NONNULL (input);
