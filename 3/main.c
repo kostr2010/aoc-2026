@@ -54,37 +54,6 @@ verify_map_shape (mstd_view *lines, size_t count)
         }
 }
 
-// (x1,y)   (x2,y)
-//       # #
-//
-//       # #
-int
-check_aligned_square (mstd_view *lines, size_t count, size_t y, size_t x1,
-                      size_t x2)
-{
-    CHECK_NONNULL (lines);
-    assert (y < count);
-    assert (x1 < x2);
-    assert (*(const char *)mstd_view_at (lines[y], x1) == TILE_KIND_TREE);
-    assert (*(const char *)mstd_view_at (lines[y], x2) == TILE_KIND_TREE);
-
-    size_t length = x2 - x1 + 1;
-
-    if (length > count - y)
-        {
-            return 0;
-        }
-
-    mstd_view bottom_line = lines[y + length - 1];
-    if (*(const char *)mstd_view_at (bottom_line, x1) == TILE_KIND_TREE
-        && *(const char *)mstd_view_at (bottom_line, x2) == TILE_KIND_TREE)
-        {
-            return 1;
-        }
-
-    return 0;
-}
-
 // (x1,y1)
 //       #  (x2,y2)
 //         #
@@ -94,10 +63,6 @@ int
 is_square (mstd_view *lines, size_t count, size_t x1, size_t y1, size_t x2,
            size_t y2)
 {
-    // printf ("x1 = %zu\n", x1);
-    // printf ("y1 = %zu\n", y1);
-    // printf ("x2 = %zu\n", x2);
-    // printf ("y2 = %zu\n", y2);
     CHECK_NONNULL (lines);
     assert (y1 < count);
     assert (y2 < count);
@@ -131,10 +96,6 @@ is_square (mstd_view *lines, size_t count, size_t x1, size_t y1, size_t x2,
     assert (y2 + dx < count);
     size_t y4 = y2 + dx;
 
-    // printf ("x3 = %zu\n", x3);
-    // printf ("y3 = %zu\n", y3);
-    // printf ("x4 = %zu\n", x4);
-    // printf ("y4 = %zu\n", y4);
     if ((*(const char *)mstd_view_at (lines[y3], x3) == TILE_KIND_TREE)
         && (*(const char *)mstd_view_at (lines[y4], x4) == TILE_KIND_TREE))
         {
@@ -146,6 +107,8 @@ is_square (mstd_view *lines, size_t count, size_t x1, size_t y1, size_t x2,
 
 mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
 {
+    verify_map_shape (lines, count);
+
     mstd_arr (mstd_arr (size_t)) forest
         = mstd_arr_new (mstd_arr (size_t), stdlib_alloc ());
 
@@ -183,8 +146,6 @@ part_1 (mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
     CHECK_NEQ (0, count);
-
-    verify_map_shape (lines, count);
 
     int square_count = 0;
 
@@ -226,11 +187,8 @@ part_1 (mstd_view *lines, size_t count)
 int
 part_2 (mstd_view *lines, size_t count)
 {
-
     CHECK_NONNULL (lines);
     CHECK_NEQ (0, count);
-
-    verify_map_shape (lines, count);
 
     int square_count = 0;
 
