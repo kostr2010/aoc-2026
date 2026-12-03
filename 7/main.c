@@ -2,8 +2,6 @@
 
 #include "util/macros.h"
 
-#include "mstd/include/mstd_macro.h"
-
 #define AOC_2026_UTIL_FILE_READERS_IMPL
 #include "util/file_readers.h"
 
@@ -16,17 +14,8 @@
 #define AOC_2026_UTIL_STRING_VIEW_IMPL
 #include "util/string_view.h"
 
-#define MSTD_ALGO_IMPL
-#include "mstd/include/mstd_algo.h"
-
-#define MSTD_TEST_IMPL
-#include "mstd/include/mstd_test.h"
-
-#define MSTD_ARR_IMPL
-#include "mstd/include/mstd_arr.h"
-
-#define MSTD_VIEW_IMPL
-#include "mstd/include/mstd_view.h"
+#define MSTD_IMPL
+#include "mstd/include/mstd.h"
 
 int
 part_1 (void)
