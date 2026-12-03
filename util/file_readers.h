@@ -2,9 +2,18 @@
 #define AOC_2026_UTIL_FILE_READERS_H
 
 #include "mstd/include/mstd_arr.h"
+#include "mstd/include/mstd_view.h"
+
+struct LinesBuffer
+{
+    mstd_arr (char) chbuf;
+    mstd_arr (mstd_view) lbuf;
+};
+typedef struct LinesBuffer LinesBuffer;
 
 mstd_arr (char) read_char_buffer (const char *fname);
 mstd_arr (int) read_int_buffer (const char *fname);
+mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count);
 
 #endif // AOC_2026_UTIL_FILE_READERS_H
 
@@ -12,12 +21,14 @@ mstd_arr (int) read_int_buffer (const char *fname);
 
 #include <ctype.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 
 #include "mstd/include/mstd_macro.h"
 
 #include "custom_allocators.h"
 #include "macros.h"
+#include "string_view.h"
 
 mstd_arr (char) read_char_buffer (const char *fname)
 {
@@ -101,6 +112,33 @@ mstd_arr (int) read_int_buffer (const char *fname)
     }
 
     return ibuf;
+}
+
+mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count)
+{
+    mstd_arr (mstd_view) lbuf = mstd_arr_new (mstd_view, stdlib_alloc ());
+    CHECK_NONNULL (chbuf);
+
+    mstd_view chview = mstd_view_new (char, chbuf, count);
+    while (mstd_view_len (chview) != 0)
+        {
+            size_t line_len = 0;
+            while (line_len < mstd_view_len (chview)
+                   && *(const char *)mstd_view_at (chview, line_len) != '\n')
+                {
+                    ++line_len;
+                }
+
+            lbuf = mstd_arr_fit_at_least (lbuf, 1);
+            CHECK_NONNULL (lbuf);
+
+            mstd_view line = mstd_view_subview (chview, 0, line_len);
+            mstd_arr_push (lbuf, line);
+            // NOTE: breaks when no newline at the end of file
+            chview = mstd_view_remove_first_n (chview, line_len + 1);
+        }
+
+    return lbuf;
 }
 
 #endif // AOC_2026_UTIL_FILE_READERS_IMPL

@@ -17,9 +17,6 @@
 #define AOC_2026_UTIL_STRING_VIEW_IMPL
 #include "util/string_view.h"
 
-#define MSTD_ALGO_IMPL
-#include "mstd/include/mstd_algo.h"
-
 #define MSTD_TEST_IMPL
 #include "mstd/include/mstd_test.h"
 

@@ -24,6 +24,9 @@
 #define MSTD_TEST_IMPL
 #include "mstd/include/mstd_test.h"
 
+#define MSTD_VIEW_IMPL
+#include "mstd/include/mstd_view.h"
+
 #define N_MOST_COMMON 3
 #define N_LEAST_COMMON 3
 
