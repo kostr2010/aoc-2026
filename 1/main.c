@@ -165,8 +165,8 @@ MSTD_TEST (part_1_input_1)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/1/test/part_1/in.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/1/test/part_1/out.txt";
+    const char fname_in[] = "1/test/part_1/in.txt";
+    const char fname_out[] = "1/test/part_1/out.txt";
 
     int expected;
     mstd_arr (int) expected_buf = NULL;
@@ -196,8 +196,8 @@ MSTD_TEST (part_2_input_1)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/1/test/part_2/in.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/1/test/part_2/out.txt";
+    const char fname_in[] = "1/test/part_2/in.txt";
+    const char fname_out[] = "1/test/part_2/out.txt";
 
     int expected;
     mstd_arr (int) expected_buf = NULL;
@@ -235,7 +235,7 @@ main (void)
             return EXIT_FAILURE;
         }
 
-    const char *input_fname = "/home/kostr2010/aoc-2026/1/input/in.txt";
+    const char *input_fname = "1/input/in.txt";
 
     int res_part_1;
     mstd_arr (int) input_part_1 = NULL;

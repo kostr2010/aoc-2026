@@ -188,8 +188,8 @@ MSTD_TEST (part_1_input_1)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in1.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out1.txt";
+    const char fname_in[] = "2/test/part_1/in1.txt";
+    const char fname_out[] = "2/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -198,8 +198,8 @@ MSTD_TEST (part_1_input_2)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in2.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out2.txt";
+    const char fname_in[] = "2/test/part_1/in2.txt";
+    const char fname_out[] = "2/test/part_1/out2.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -208,8 +208,8 @@ MSTD_TEST (part_1_input_3)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in3.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out3.txt";
+    const char fname_in[] = "2/test/part_1/in3.txt";
+    const char fname_out[] = "2/test/part_1/out3.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -218,8 +218,8 @@ MSTD_TEST (part_1_input_4)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_1/in4.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_1/out4.txt";
+    const char fname_in[] = "2/test/part_1/in4.txt";
+    const char fname_out[] = "2/test/part_1/out4.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -228,8 +228,8 @@ MSTD_TEST (part_2_input_1)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in1.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out1.txt";
+    const char fname_in[] = "2/test/part_2/in1.txt";
+    const char fname_out[] = "2/test/part_2/out1.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -238,8 +238,8 @@ MSTD_TEST (part_2_input_2)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in2.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out2.txt";
+    const char fname_in[] = "2/test/part_2/in2.txt";
+    const char fname_out[] = "2/test/part_2/out2.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -248,8 +248,8 @@ MSTD_TEST (part_2_input_3)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in3.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out3.txt";
+    const char fname_in[] = "2/test/part_2/in3.txt";
+    const char fname_out[] = "2/test/part_2/out3.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -258,8 +258,8 @@ MSTD_TEST (part_2_input_4)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/test/part_2/in4.txt";
-    const char fname_out[] = "/home/kostr2010/aoc-2026/2/test/part_2/out4.txt";
+    const char fname_in[] = "2/test/part_2/in4.txt";
+    const char fname_out[] = "2/test/part_2/out4.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -281,7 +281,7 @@ main ()
     int res_part_1;
     int res_part_2;
     mstd_arr (char) command_seq_buf = NULL;
-    const char fname_in[] = "/home/kostr2010/aoc-2026/2/input/in.txt";
+    const char fname_in[] = "2/input/in.txt";
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),
                       mstd_arr_delete (command_seq_buf))
     {
