@@ -1,6 +1,8 @@
 # Task
 
-The map is a grid where each position either contains a tree (#) or just ground (.)
+**Source:** <https://adventofcode.com/2026/day/3>
+
+The map is a grid where each position is either a tree `#` or a ground `.`
 
 ## Part 1
 

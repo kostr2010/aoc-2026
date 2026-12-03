@@ -1,10 +1,12 @@
 # Task
 
-The waypoints appear in a repeating pattern of six colors: roygbv
+**Source:** <https://adventofcode.com/2026/day/2>
 
-Robot's program tells it which color of waypoint to go to next.
+The waypoints appear in a repeating pattern of six colors: `r``o``y``g``b``v`
 
-The robot always goes to the very next waypoint of the indicated color
+Robot's program tells it which color to go to next.
+
+The robot always goes to the next waypoint of the indicated color.
 
 ## Part 1
 

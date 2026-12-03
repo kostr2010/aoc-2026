@@ -30,7 +30,7 @@
 #define N_MOST_COMMON 3
 #define N_LEAST_COMMON 3
 
-// Possible mutating solution:
+// Possible mutating solution that was not implemented:
 // qsort the list and iterate it, accumulating the frequencies
 // O(count * log(count)) time;
 
