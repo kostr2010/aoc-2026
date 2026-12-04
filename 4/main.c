@@ -63,7 +63,7 @@ is_valid_period (mstd_view line, size_t t)
             return 1;
         }
 
-    for (size_t seq_start = 0; seq_start < line_len - t; ++seq_start)
+    for (size_t seq_start = 0; seq_start < t; ++seq_start)
         {
             BarcodeColor start = *(const char *)mstd_view_at (line, seq_start);
             for (size_t i = seq_start + t; i < line_len; i += t)
