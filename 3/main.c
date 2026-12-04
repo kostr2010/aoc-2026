@@ -195,7 +195,9 @@ part_2 (mstd_view *lines, size_t count)
                 for (size_t x1_idx = 0; x1_idx < y1_trees_count; ++x1_idx)
                     {
                         size_t x1 = y1_trees[x1_idx];
-                        for (size_t y2 = y1; y2 < forest_len - 1; ++y2)
+                        // to fit, y2-y1 should be leq x2
+                        for (size_t y2 = y1; y2 <= x1 + y1 && y2 < forest_len;
+                             ++y2)
                             {
                                 mstd_arr (size_t) y2_trees = forest[y2];
                                 CHECK_NONNULL (y2_trees);
