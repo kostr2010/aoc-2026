@@ -18,8 +18,11 @@
 #include "mstd/include/mstd.h"
 
 int
-part_1 (void)
+part_1 (mstd_view *lines, size_t lines_count)
 {
+    MSTD_MACRO_UNUSED_VAR (lines);
+    MSTD_MACRO_UNUSED_VAR (lines_count);
+
     return 0;
 }
 
@@ -32,11 +35,31 @@ part_2 (void)
 static void
 test_part_1 (const char fname_in[], const char fname_out[])
 {
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
-    int actual = part_2 ();
+    int actual;
+    mstd_arr (char) chbuf = NULL;
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
 
-    int expected = 0;
+        mstd_arr (mstd_view) lbuf = NULL;
+        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
+                          mstd_arr_delete (lbuf))
+        {
+            CHECK_NONNULL (lbuf);
+
+            actual = part_1 (lbuf, mstd_arr_len (lbuf));
+        }
+    }
+
+    int expected;
+    mstd_arr (int) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+                      mstd_arr_delete (expected_buf))
+    {
+        MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
+        expected = expected_buf[0];
+    }
 
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
@@ -91,15 +114,25 @@ main ()
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "3/input/in.txt";
-
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-
     int res_part_1;
     int res_part_2;
+    mstd_arr (char) chbuf = NULL;
+    const char fname_in[] = "3/input/in.txt";
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
 
-    res_part_1 = part_1 ();
-    res_part_2 = part_2 ();
+        mstd_arr (mstd_view) lbuf = NULL;
+        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
+                          mstd_arr_delete (lbuf))
+        {
+            CHECK_NONNULL (lbuf);
+
+            res_part_1 = part_1 (lbuf, mstd_arr_len (lbuf));
+            res_part_2 = part_2 ();
+        }
+    }
 
     // CHECK_EQ (FIXME:, res_part_1);
     // CHECK_EQ (FIXME:, res_part_2);
