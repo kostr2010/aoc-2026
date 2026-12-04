@@ -4,14 +4,8 @@
 #include "mstd/include/mstd_arr.h"
 #include "mstd/include/mstd_view.h"
 
-struct LinesBuffer
-{
-    mstd_arr (char) chbuf;
-    mstd_arr (mstd_view) lbuf;
-};
-typedef struct LinesBuffer LinesBuffer;
-
 mstd_arr (char) read_char_buffer (const char *fname);
+mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip);
 mstd_arr (int) read_int_buffer (const char *fname);
 mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count);
 
@@ -21,7 +15,6 @@ mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count);
 
 #include <ctype.h>
 #include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
 
 #include "mstd/include/mstd_macro.h"
@@ -58,6 +51,36 @@ mstd_arr (char) read_char_buffer (const char *fname)
     }
 
     return chbuf;
+}
+
+mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip)
+{
+    CHECK_NONNULL (fname);
+
+    mstd_arr (char) skipbuf = NULL;
+    mstd_arr (char) chbuf = NULL;
+
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
+
+        skipbuf = mstd_arr_new (char, stdlib_alloc ());
+        CHECK_NONNULL (skipbuf);
+        skipbuf = mstd_arr_fit_at_least (skipbuf, mstd_arr_len (chbuf));
+        CHECK_NONNULL (skipbuf);
+
+        for (size_t i = 0; i < mstd_arr_len (chbuf); ++i)
+            {
+                const char c = chbuf[i];
+                if (c != skip)
+                    {
+                        mstd_arr_push (skipbuf, c);
+                    }
+            }
+    }
+
+    return skipbuf;
 }
 
 mstd_arr (int) read_int_buffer (const char *fname)

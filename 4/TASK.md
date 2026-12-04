@@ -15,5 +15,5 @@ Whenever a color can't be determined, `?` is given instead.
 
 ## Part 2
 
-**Input:**
-**Output:**
+**Input:** sequence of barcodes in `input/in.txt`
+**Output:** shortest color pattern if entire file is treated as a single barcode
