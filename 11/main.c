@@ -34,7 +34,7 @@ test_part_1 (const char fname_in[], const char fname_out[])
 {
     MSTD_MACRO_UNUSED_VAR (fname_in);
     MSTD_MACRO_UNUSED_VAR (fname_out);
-    int actual = part_2 ();
+    int actual = part_1 ();
 
     int expected = 0;
 
@@ -91,7 +91,7 @@ main ()
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "3/input/in.txt";
+    const char fname_in[] = "11/input/in.txt";
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
 
