@@ -88,12 +88,11 @@ populate_freq_map (int *begin, size_t count)
             if (freq_map_idx == SIZE_MAX)
                 {
                     freq_map_idx = mstd_arr_len (FREQ_MAP_KEYS);
-                    FREQ_MAP_KEYS = mstd_arr_fit_at_least (FREQ_MAP_KEYS, 1);
+                    FREQ_MAP_KEYS = mstd_arr_fit (FREQ_MAP_KEYS, 1);
                     mstd_arr_push (FREQ_MAP_KEYS, value);
-                    FREQ_MAP_VALUES
-                        = mstd_arr_fit_at_least (FREQ_MAP_VALUES, 1);
+                    FREQ_MAP_VALUES = mstd_arr_fit (FREQ_MAP_VALUES, 1);
                     mstd_arr_push (FREQ_MAP_VALUES, 0);
-                    FREQ_MAP_ORDER = mstd_arr_fit_at_least (FREQ_MAP_ORDER, 1);
+                    FREQ_MAP_ORDER = mstd_arr_fit (FREQ_MAP_ORDER, 1);
                     mstd_arr_push (FREQ_MAP_ORDER, freq_map_idx);
                 }
             FREQ_MAP_VALUES[freq_map_idx] += 1;

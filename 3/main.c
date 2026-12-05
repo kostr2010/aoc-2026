@@ -102,7 +102,7 @@ mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
         = mstd_arr_new (mstd_arr (size_t), stdlib_alloc ());
 
     CHECK_NONNULL (forest);
-    forest = mstd_arr_fit_at_least (forest, count);
+    forest = mstd_arr_fit (forest, count);
     CHECK_NONNULL (forest);
 
     for (size_t row = 0; row < count; ++row)
@@ -112,7 +112,7 @@ mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
 
             mstd_arr (size_t) trees = mstd_arr_new (size_t, stdlib_alloc ());
             CHECK_NONNULL (trees);
-            trees = mstd_arr_fit_at_least (trees, line_len);
+            trees = mstd_arr_fit (trees, line_len);
             CHECK_NONNULL (trees);
 
             for (size_t col = 0; col < line_len; ++col)

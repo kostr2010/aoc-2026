@@ -41,7 +41,7 @@ mstd_arr (char) read_char_buffer (const char *fname)
 
         chbuf = mstd_arr_new (char, stdlib_alloc ());
         CHECK_NONNULL (chbuf);
-        chbuf = mstd_arr_fit (chbuf, fsize * sizeof (char));
+        chbuf = mstd_arr_fit_exact (chbuf, fsize * sizeof (char));
         CHECK_NONNULL (chbuf);
 
         size_t count = fread (chbuf, sizeof (char), fsize, ifile);
@@ -67,7 +67,7 @@ mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip)
 
         skipbuf = mstd_arr_new (char, stdlib_alloc ());
         CHECK_NONNULL (skipbuf);
-        skipbuf = mstd_arr_fit_at_least (skipbuf, mstd_arr_len (chbuf));
+        skipbuf = mstd_arr_fit (skipbuf, mstd_arr_len (chbuf));
         CHECK_NONNULL (skipbuf);
 
         for (size_t i = 0; i < mstd_arr_len (chbuf); ++i)
@@ -106,7 +106,7 @@ mstd_arr (int) read_int_buffer (const char *fname)
                         if (is_composing_number)
                             {
                                 is_composing_number = 0;
-                                ibuf = mstd_arr_fit_at_least (ibuf, 1);
+                                ibuf = mstd_arr_fit (ibuf, 1);
                                 int cur_number_multiplier = 1;
                                 for (int i = 1; i < ptr - cur_number_start;
                                      ++i)
@@ -152,7 +152,7 @@ mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count)
                     ++line_len;
                 }
 
-            lbuf = mstd_arr_fit_at_least (lbuf, 1);
+            lbuf = mstd_arr_fit (lbuf, 1);
             CHECK_NONNULL (lbuf);
 
             mstd_view line = mstd_view_subview (chview, 0, line_len);
