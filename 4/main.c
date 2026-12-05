@@ -29,7 +29,7 @@ enum BarcodeColor
 };
 typedef enum BarcodeColor BarcodeColor;
 
-int
+unsigned
 is_valid_barcode (mstd_view line)
 {
     for (size_t i = 0; i < mstd_view_len (line); ++i)
@@ -53,7 +53,7 @@ is_valid_barcode (mstd_view line)
     return 1;
 }
 
-int
+unsigned
 is_valid_period (mstd_view line, size_t t)
 {
     size_t line_len = mstd_view_len (line);
@@ -88,13 +88,13 @@ is_valid_period (mstd_view line, size_t t)
     return 1;
 }
 
-int
+unsigned
 part_1 (mstd_view *lines, size_t lines_count)
 {
     MSTD_MACRO_UNUSED_VAR (lines);
     MSTD_MACRO_UNUSED_VAR (lines_count);
 
-    int sum = 0;
+    unsigned sum = 0;
     for (size_t i = 0; i < lines_count; ++i)
         {
             mstd_view line = lines[i];
@@ -115,7 +115,7 @@ part_1 (mstd_view *lines, size_t lines_count)
     return sum;
 }
 
-int
+unsigned
 part_2 (mstd_view line)
 {
     size_t line_len = mstd_view_len (line);
@@ -133,7 +133,7 @@ part_2 (mstd_view line)
 static void
 test_part_1 (const char fname_in[], const char fname_out[])
 {
-    int actual;
+    unsigned actual;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -150,9 +150,9 @@ test_part_1 (const char fname_in[], const char fname_out[])
         }
     }
 
-    int expected;
-    mstd_arr (int) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+    unsigned expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -165,7 +165,7 @@ test_part_1 (const char fname_in[], const char fname_out[])
 static void
 test_part_2 (const char fname_in[], const char fname_out[])
 {
-    int actual;
+    unsigned actual;
     mstd_arr (char) skipbuf = NULL;
     MSTD_MACRO_SCOPE (skipbuf = read_char_buffer_with_skip (fname_in, '\n'),
                       mstd_arr_delete (skipbuf))
@@ -177,9 +177,9 @@ test_part_2 (const char fname_in[], const char fname_out[])
         actual = part_2 (vw);
     }
 
-    int expected;
-    mstd_arr (int) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+    unsigned expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -229,7 +229,7 @@ main ()
 
     const char fname_in[] = "4/input/in.txt";
 
-    int res_part_1;
+    unsigned res_part_1;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -249,7 +249,7 @@ main ()
     CHECK_EQ (7960, res_part_1);
     printf ("%d\n", res_part_1);
 
-    int res_part_2;
+    unsigned res_part_2;
     mstd_arr (char) skipbuf = NULL;
     MSTD_MACRO_SCOPE (skipbuf = read_char_buffer_with_skip (fname_in, '\n'),
                       mstd_arr_delete (skipbuf))

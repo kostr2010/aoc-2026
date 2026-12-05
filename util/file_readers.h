@@ -6,7 +6,8 @@
 
 mstd_arr (char) read_char_buffer (const char *fname);
 mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip);
-mstd_arr (int) read_int_buffer (const char *fname);
+mstd_arr (unsigned) read_unsigned_buffer (const char *fname);
+unsigned parse_unsigned (const char *start, const char *end, size_t *count);
 mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count);
 
 #endif // AOC_2026_UTIL_FILE_READERS_H
@@ -83,58 +84,70 @@ mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip)
     return skipbuf;
 }
 
-mstd_arr (int) read_int_buffer (const char *fname)
+mstd_arr (unsigned) read_unsigned_buffer (const char *fname)
 {
     CHECK_NONNULL (fname);
 
     mstd_arr (char) chbuf = NULL;
-    mstd_arr (int) ibuf = NULL;
+    mstd_arr (unsigned) ubuf = NULL;
 
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname),
                       mstd_arr_delete (chbuf))
     {
         CHECK_NONNULL (chbuf);
 
-        int is_composing_number = 0;
-        char *cur_number_start = NULL;
-        ibuf = mstd_arr_new (int, stdlib_alloc ());
-        for (char *ptr = chbuf; ptr < chbuf + mstd_arr_len (chbuf); ptr++)
+        ubuf = mstd_arr_new (unsigned, stdlib_alloc ());
+        CHECK_NONNULL (ubuf);
+
+        const char *ptr = chbuf;
+        const char *end = chbuf + mstd_arr_len (chbuf);
+        while (ptr < end)
             {
                 char c = *ptr;
-                if (isspace (c))
+                size_t num_len = 0;
+                if (isdigit (c))
                     {
-                        if (is_composing_number)
-                            {
-                                is_composing_number = 0;
-                                ibuf = mstd_arr_fit (ibuf, 1);
-                                int cur_number_multiplier = 1;
-                                for (int i = 1; i < ptr - cur_number_start;
-                                     ++i)
-                                    {
-                                        cur_number_multiplier *= 10;
-                                    }
-                                int cur_number = 0;
-                                for (char *i = cur_number_start; i < ptr; ++i)
-                                    {
-                                        cur_number += (*i - '0')
-                                                      * cur_number_multiplier;
-                                        cur_number_multiplier /= 10;
-                                    }
-                                mstd_arr_push (ibuf, cur_number);
-                            }
-                        continue;
+                        unsigned number = parse_unsigned (ptr, end, &num_len);
+                        ptr += num_len;
+
+                        ubuf = mstd_arr_fit (ubuf, 1);
+                        CHECK_NONNULL (ubuf);
+                        mstd_arr_push (ubuf, number);
                     }
-                assert (isdigit (c));
-                if (is_composing_number == 0)
+                else
                     {
-                        is_composing_number = 1;
-                        cur_number_start = ptr;
+                        CHECK_NEQ (0, isspace (c));
+                        ptr += 1;
                     }
             }
-        CHECK_EQ (0, is_composing_number);
     }
+    return ubuf;
+}
 
-    return ibuf;
+#include <stdio.h>
+
+unsigned
+parse_unsigned (const char *start, const char *end, size_t *count)
+{
+    unsigned res = 0;
+    const size_t max_len = end - start;
+    for (size_t number_len = 0; number_len < max_len; ++number_len)
+        {
+            char c = start[number_len];
+            if (!isdigit (c))
+                {
+                    CHECK_NEQ (0, number_len);
+                    if (count != NULL)
+                        {
+                            *count = number_len;
+                        }
+                    break;
+                }
+            res *= 10;
+            res += (c - '0');
+        }
+
+    return res;
 }
 
 mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count)

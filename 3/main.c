@@ -48,7 +48,7 @@ verify_map_shape (mstd_view *lines, size_t count)
 //         #
 //      #
 //        #
-int
+unsigned
 is_square (mstd_view *lines, size_t count, size_t x1, size_t y1, size_t x2,
            size_t y2)
 {
@@ -130,13 +130,13 @@ mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
 }
 
 // Non-mutating
-int
+unsigned
 part_1 (mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
     CHECK_NEQ (0, count);
 
-    int square_count = 0;
+    unsigned square_count = 0;
 
     mstd_arr (mstd_arr (size_t)) forest = NULL;
     MSTD_MACRO_SCOPE (forest = scan_forest (lines, count),
@@ -173,13 +173,13 @@ part_1 (mstd_view *lines, size_t count)
 }
 
 // Non-mutating
-int
+unsigned
 part_2 (mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
     CHECK_NEQ (0, count);
 
-    int square_count = 0;
+    unsigned square_count = 0;
 
     mstd_arr (mstd_arr (size_t)) forest = NULL;
     MSTD_MACRO_SCOPE (forest = scan_forest (lines, count),
@@ -233,7 +233,7 @@ part_2 (mstd_view *lines, size_t count)
 static void
 test_part_1 (const char fname_in[], const char fname_out[])
 {
-    int actual;
+    unsigned actual;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -250,9 +250,9 @@ test_part_1 (const char fname_in[], const char fname_out[])
         }
     }
 
-    int expected;
-    mstd_arr (int) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+    unsigned expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -265,7 +265,7 @@ test_part_1 (const char fname_in[], const char fname_out[])
 static void
 test_part_2 (const char fname_in[], const char fname_out[])
 {
-    int actual;
+    unsigned actual;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -280,9 +280,9 @@ test_part_2 (const char fname_in[], const char fname_out[])
         }
     }
 
-    int expected;
-    mstd_arr (int) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+    unsigned expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -488,8 +488,8 @@ main ()
             return EXIT_FAILURE;
         }
 
-    int res_part_1;
-    int res_part_2;
+    unsigned res_part_1;
+    unsigned res_part_2;
     mstd_arr (char) chbuf = NULL;
     const char fname_in[] = "3/input/in.txt";
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),

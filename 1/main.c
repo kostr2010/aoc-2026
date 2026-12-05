@@ -24,7 +24,7 @@
 // O(count * log(count)) time;
 
 // Globals to be able to use them in comparator
-mstd_arr (int) FREQ_MAP_KEYS = NULL;
+mstd_arr (unsigned) FREQ_MAP_KEYS = NULL;
 mstd_arr (size_t) FREQ_MAP_VALUES = NULL;
 mstd_arr (size_t) FREQ_MAP_ORDER = NULL;
 
@@ -57,10 +57,10 @@ reset_freq_map ()
 }
 
 static void
-populate_freq_map (int *begin, size_t count)
+populate_freq_map (unsigned *begin, size_t count)
 {
     CHECK_NULL (FREQ_MAP_KEYS);
-    FREQ_MAP_KEYS = mstd_arr_new (int, stdlib_alloc ());
+    FREQ_MAP_KEYS = mstd_arr_new (unsigned, stdlib_alloc ());
     CHECK_NONNULL (FREQ_MAP_KEYS);
 
     CHECK_NULL (FREQ_MAP_VALUES);
@@ -71,11 +71,11 @@ populate_freq_map (int *begin, size_t count)
     FREQ_MAP_ORDER = mstd_arr_new (size_t, stdlib_alloc ());
     CHECK_NONNULL (FREQ_MAP_ORDER);
 
-    int *end = begin + count;
-    for (int *i = begin; i < end; ++i)
+    unsigned *end = begin + count;
+    for (unsigned *i = begin; i < end; ++i)
         {
             CHECK_NONNULL (i);
-            int value = *i;
+            unsigned value = *i;
             size_t freq_map_idx = SIZE_MAX;
             for (size_t j = 0; j < mstd_arr_len (FREQ_MAP_KEYS); ++j)
                 {
@@ -109,10 +109,10 @@ populate_freq_map (int *begin, size_t count)
 // Non-mutating
 // O(count^2) performance because no map :(
 // And I can't be bothered to write one
-static int
-part_1 (int *begin, size_t count)
+static unsigned
+part_1 (unsigned *begin, size_t count)
 {
-    int result = 1;
+    unsigned result = 1;
 
     MSTD_MACRO_SCOPE (populate_freq_map (begin, count), reset_freq_map ())
     {
@@ -131,10 +131,10 @@ part_1 (int *begin, size_t count)
 // Non-mutating
 // O(count^2) performance because no map :(
 // And I can't be bothered to write one
-int
-part_2 (int *begin, size_t count)
+unsigned
+part_2 (unsigned *begin, size_t count)
 {
-    int result = 1;
+    unsigned result = 1;
 
     MSTD_MACRO_SCOPE (populate_freq_map (begin, count), reset_freq_map ())
     {
@@ -156,9 +156,9 @@ MSTD_TEST (part_1_input_1)
     const char fname_in[] = "1/test/part_1/in.txt";
     const char fname_out[] = "1/test/part_1/out.txt";
 
-    int expected;
-    mstd_arr (int) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+    unsigned expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_NONNULL (expected_buf);
@@ -167,9 +167,9 @@ MSTD_TEST (part_1_input_1)
         expected = expected_buf[0];
     }
 
-    int actual;
-    mstd_arr (int) input_buf = NULL;
-    MSTD_MACRO_SCOPE (input_buf = read_int_buffer (fname_in),
+    unsigned actual;
+    mstd_arr (unsigned) input_buf = NULL;
+    MSTD_MACRO_SCOPE (input_buf = read_unsigned_buffer (fname_in),
                       mstd_arr_delete (input_buf))
     {
         MSTD_TEST_ASSERT_NONNULL (input_buf);
@@ -187,9 +187,9 @@ MSTD_TEST (part_2_input_1)
     const char fname_in[] = "1/test/part_2/in.txt";
     const char fname_out[] = "1/test/part_2/out.txt";
 
-    int expected;
-    mstd_arr (int) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+    unsigned expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_NONNULL (expected_buf);
@@ -198,9 +198,9 @@ MSTD_TEST (part_2_input_1)
         expected = expected_buf[0];
     }
 
-    int actual;
-    mstd_arr (int) input_buf = NULL;
-    MSTD_MACRO_SCOPE (input_buf = read_int_buffer (fname_in),
+    unsigned actual;
+    mstd_arr (unsigned) input_buf = NULL;
+    MSTD_MACRO_SCOPE (input_buf = read_unsigned_buffer (fname_in),
                       mstd_arr_delete (input_buf))
     {
         MSTD_TEST_ASSERT_NONNULL (input_buf);
@@ -225,9 +225,9 @@ main (void)
 
     const char *input_fname = "1/input/in.txt";
 
-    int res_part_1;
-    mstd_arr (int) input_part_1 = NULL;
-    MSTD_MACRO_SCOPE (input_part_1 = read_int_buffer (input_fname),
+    unsigned res_part_1;
+    mstd_arr (unsigned) input_part_1 = NULL;
+    MSTD_MACRO_SCOPE (input_part_1 = read_unsigned_buffer (input_fname),
                       mstd_arr_delete (input_part_1))
     {
         CHECK_NONNULL (input_part_1);
@@ -235,9 +235,9 @@ main (void)
         res_part_1 = part_1 (input_part_1, id_count);
     }
 
-    int res_part_2;
-    mstd_arr (int) input_part_2 = NULL;
-    MSTD_MACRO_SCOPE (input_part_2 = read_int_buffer (input_fname),
+    unsigned res_part_2;
+    mstd_arr (unsigned) input_part_2 = NULL;
+    MSTD_MACRO_SCOPE (input_part_2 = read_unsigned_buffer (input_fname),
                       mstd_arr_delete (input_part_2))
     {
         CHECK_NONNULL (input_part_2);

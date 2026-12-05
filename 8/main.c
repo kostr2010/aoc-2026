@@ -17,13 +17,13 @@
 #define MSTD_IMPL
 #include "mstd/include/mstd.h"
 
-int
+unsigned
 part_1 (void)
 {
     return 0;
 }
 
-int
+unsigned
 part_2 (void)
 {
     return 0;
@@ -34,9 +34,9 @@ test_part_1 (const char fname_in[], const char fname_out[])
 {
     MSTD_MACRO_UNUSED_VAR (fname_in);
     MSTD_MACRO_UNUSED_VAR (fname_out);
-    int actual = part_1 ();
+    unsigned actual = part_1 ();
 
-    int expected = 0;
+    unsigned expected = 0;
 
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
@@ -46,9 +46,9 @@ test_part_2 (const char fname_in[], const char fname_out[])
 {
     MSTD_MACRO_UNUSED_VAR (fname_in);
     MSTD_MACRO_UNUSED_VAR (fname_out);
-    int actual = part_2 ();
+    unsigned actual = part_2 ();
 
-    int expected = 0;
+    unsigned expected = 0;
 
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
@@ -95,8 +95,8 @@ main ()
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
 
-    int res_part_1;
-    int res_part_2;
+    unsigned res_part_1;
+    unsigned res_part_2;
 
     res_part_1 = part_1 ();
     res_part_2 = part_2 ();
