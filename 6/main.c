@@ -32,12 +32,9 @@
 // I implemented it using Dijkstra because coming up with these solutions
 // took me an entire sunday and i just want to finish this task
 // It is ugly
-// It is slow
+// ~~It is slow~~ (replaced Dijkstra with BFS. Valid, since weights are equal)
 // It works
 // Except for when x1 == x2, division by zero occurs in c1 and c3 :)
-
-// If we want to keep code change to a minimum, here, dijkstra can be replaced
-// with simple BFS, since all vertices are same length.
 
 enum
 {
@@ -56,31 +53,30 @@ enum
 
 struct Coord
 {
-    unsigned id;
-    unsigned x;
-    unsigned y;
+    int id;
+    int x;
+    int y;
 };
 typedef struct Coord Coord;
 
 struct GraphNode
 {
-    unsigned id;
-    unsigned visit_tag;
+    int id;
+    int visit_tag;
     short neighbour_count;
-    unsigned neighbours[MAX_NEIGHBOUR_COUNT];
+    int neighbours[MAX_NEIGHBOUR_COUNT];
 };
 typedef struct GraphNode GraphNode;
 
-mstd_arr (GraphNode)
-    extend_graph_if_needed (mstd_arr (GraphNode) g, unsigned id)
+mstd_arr (GraphNode) extend_graph_if_needed (mstd_arr (GraphNode) g, int id)
 {
     // expand the graph
-    size_t cur_graph_len = mstd_arr_len (g);
+    int cur_graph_len = mstd_arr_len (g);
     if (id >= cur_graph_len)
         {
             g = mstd_arr_fit (g, id - cur_graph_len + 1);
             CHECK_NONNULL (g);
-            for (size_t i = cur_graph_len; i <= id; ++i)
+            for (int i = cur_graph_len; i <= id; ++i)
                 {
                     GraphNode new_node = {
                         .id = i,
@@ -114,7 +110,7 @@ mstd_arr (GraphNode) parse_graph (const mstd_view *lines, size_t count)
             const char *cur = start;
             size_t number_len = 0;
 
-            unsigned begin_id = parse_unsigned (cur, end, &number_len);
+            int begin_id = parse_int (cur, end, &number_len);
             CHECK_NEQ (0, number_len);
             cur += number_len;
 
@@ -124,7 +120,7 @@ mstd_arr (GraphNode) parse_graph (const mstd_view *lines, size_t count)
             while (cur < end && (*cur == DELIM_COMMA || *cur == DELIM_DASH))
                 {
                     cur++;
-                    unsigned end_id = parse_unsigned (cur, end, &number_len);
+                    int end_id = parse_int (cur, end, &number_len);
                     CHECK_NEQ (0, number_len);
                     cur += number_len;
 
@@ -190,7 +186,7 @@ mstd_arr (size_t) dijkstra (GraphNode *source)
         }
     dist[source->id] = 0;
 
-    unsigned tag = source->id;
+    int tag = source->id;
     mstd_arr (GraphNode *) q = NULL;
     MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, stdlib_alloc ()),
                       mstd_arr_delete (q))
@@ -263,7 +259,7 @@ mstd_arr (size_t) bfs (GraphNode *source)
         }
     dist[source->id] = 0;
 
-    unsigned tag = source->id;
+    int tag = source->id;
     mstd_arr (GraphNode *) q = NULL;
     MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, stdlib_alloc ()),
                       mstd_arr_delete (q))
@@ -338,10 +334,10 @@ mstd_arr (size_t) oppos_corner_dists (size_t *dists, size_t count, size_t h)
     return oppos_dists;
 }
 
-unsigned
+int
 part_1 (const mstd_view *lbuf, size_t count)
 {
-    unsigned res = 0;
+    int res = 0;
 
     mstd_arr (GraphNode) graph = NULL;
     MSTD_MACRO_SCOPE (graph = parse_graph (lbuf, count),
@@ -555,7 +551,7 @@ part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
 static void
 test_part_1 (const char fname_in[], const char fname_out[])
 {
-    unsigned actual;
+    int actual;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -570,9 +566,9 @@ test_part_1 (const char fname_in[], const char fname_out[])
         }
     }
 
-    unsigned expected;
-    mstd_arr (unsigned) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
+    int expected;
+    mstd_arr (int) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -603,8 +599,8 @@ test_part_2 (const char fname_in[], const char fname_out[],
     }
 
     Coord expected;
-    mstd_arr (unsigned) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
+    mstd_arr (int) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (2, mstd_arr_len (expected_buf));
@@ -659,7 +655,7 @@ main ()
 
     const char fname_in[] = "6/input/in.txt";
 
-    unsigned res_part_1;
+    int res_part_1;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))

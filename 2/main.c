@@ -34,13 +34,13 @@ static const Waypoint WAYPOINT_PATTERN[] = { WAYPOINT_R, WAYPOINT_O,
                                              WAYPOINT_B, WAYPOINT_V };
 
 // Non-mutating
-unsigned
+int
 part_1 (const char *begin, size_t count)
 {
     CHECK_NONNULL (begin);
     CHECK_NEQ (0, count);
 
-    unsigned distance = 0;
+    int distance = 0;
     size_t from_pattern_idx = 0;
 
     for (const char *i = begin; i < begin + count; ++i)
@@ -60,7 +60,7 @@ part_1 (const char *begin, size_t count)
 }
 
 // Non-mutating
-unsigned
+int
 part_2 (const char *begin, size_t count)
 {
     CHECK_NONNULL (begin);
@@ -80,10 +80,10 @@ part_2 (const char *begin, size_t count)
             ++WAYPOINT_COUNTERS[cur];
         }
 
-    unsigned distance = 0;
+    int distance = 0;
 
     size_t cur_pattern_idx = 0;
-    unsigned candidate_found = 1;
+    int candidate_found = 1;
     while (candidate_found)
         {
             candidate_found = 0;
@@ -127,7 +127,7 @@ part_2 (const char *begin, size_t count)
 static void
 test_part_1 (const char fname_in[], const char fname_out[])
 {
-    unsigned actual;
+    int actual;
     mstd_arr (char) command_seq_buf = NULL;
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),
                       mstd_arr_delete (command_seq_buf))
@@ -138,9 +138,9 @@ test_part_1 (const char fname_in[], const char fname_out[])
         actual = part_1 ((char *)mstd_view_front (vw), mstd_view_len (vw));
     }
 
-    unsigned expected;
-    mstd_arr (unsigned) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
+    int expected;
+    mstd_arr (int) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -153,7 +153,7 @@ test_part_1 (const char fname_in[], const char fname_out[])
 static void
 test_part_2 (const char fname_in[], const char fname_out[])
 {
-    unsigned actual;
+    int actual;
     mstd_arr (char) command_seq_buf = NULL;
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),
                       mstd_arr_delete (command_seq_buf))
@@ -164,9 +164,9 @@ test_part_2 (const char fname_in[], const char fname_out[])
         actual = part_2 (mstd_view_front (vw), mstd_view_len (vw));
     }
 
-    unsigned expected;
-    mstd_arr (unsigned) expected_buf = NULL;
-    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
+    int expected;
+    mstd_arr (int) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
                       mstd_arr_delete (expected_buf))
     {
         MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
@@ -270,8 +270,8 @@ main ()
             return EXIT_FAILURE;
         }
 
-    unsigned res_part_1;
-    unsigned res_part_2;
+    int res_part_1;
+    int res_part_2;
     mstd_arr (char) command_seq_buf = NULL;
     const char fname_in[] = "2/input/in.txt";
     MSTD_MACRO_SCOPE (command_seq_buf = read_char_buffer (fname_in),

@@ -6,8 +6,8 @@
 
 mstd_arr (char) read_char_buffer (const char *fname);
 mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip);
-mstd_arr (unsigned) read_unsigned_buffer (const char *fname);
-unsigned parse_unsigned (const char *start, const char *end, size_t *count);
+mstd_arr (int) read_int_buffer (const char *fname);
+int parse_int (const char *start, const char *end, size_t *count);
 mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count);
 
 #endif // AOC_2026_UTIL_FILE_READERS_H
@@ -84,70 +84,92 @@ mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip)
     return skipbuf;
 }
 
-mstd_arr (unsigned) read_unsigned_buffer (const char *fname)
+mstd_arr (int) read_int_buffer (const char *fname)
 {
     CHECK_NONNULL (fname);
 
     mstd_arr (char) chbuf = NULL;
-    mstd_arr (unsigned) ubuf = NULL;
+    mstd_arr (int) ibuf = NULL;
 
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname),
                       mstd_arr_delete (chbuf))
     {
         CHECK_NONNULL (chbuf);
 
-        ubuf = mstd_arr_new (unsigned, stdlib_alloc ());
-        CHECK_NONNULL (ubuf);
+        ibuf = mstd_arr_new (int, stdlib_alloc ());
+        CHECK_NONNULL (ibuf);
 
         const char *ptr = chbuf;
         const char *end = chbuf + mstd_arr_len (chbuf);
         while (ptr < end)
             {
                 char c = *ptr;
-                size_t num_len = 0;
-                if (isdigit (c))
+                if (isspace (c))
                     {
-                        unsigned number = parse_unsigned (ptr, end, &num_len);
-                        ptr += num_len;
-
-                        ubuf = mstd_arr_fit (ubuf, 1);
-                        CHECK_NONNULL (ubuf);
-                        mstd_arr_push (ubuf, number);
+                        ++ptr;
                     }
                 else
                     {
-                        CHECK_NEQ (0, isspace (c));
-                        ptr += 1;
+                        size_t num_len = 0;
+                        int number = parse_int (ptr, end, &num_len);
+                        CHECK_NEQ (0, num_len);
+                        ptr += num_len;
+
+                        ibuf = mstd_arr_fit (ibuf, 1);
+                        CHECK_NONNULL (ibuf);
+                        mstd_arr_push (ibuf, number);
                     }
             }
     }
-    return ubuf;
+    return ibuf;
 }
 
 #include <stdio.h>
 
-unsigned
-parse_unsigned (const char *start, const char *end, size_t *count)
+int
+parse_int (const char *start, const char *end, size_t *count)
 {
-    unsigned res = 0;
+    int sign = 1;
+    int res = 0;
     const size_t max_len = end - start;
     for (size_t number_len = 0; number_len < max_len; ++number_len)
         {
             char c = start[number_len];
             if (!isdigit (c))
                 {
-                    CHECK_NEQ (0, number_len);
-                    if (count != NULL)
+                    if (number_len == 0)
                         {
-                            *count = number_len;
+                            switch (c)
+                                {
+                                case '-':
+                                    sign = -1;
+                                    break;
+                                case '+':
+                                    break;
+                                default:
+                                    // invalid number start
+                                    CHECK_NEQ (0, number_len);
+                                }
                         }
-                    break;
+                    else
+                        {
+                            CHECK_NEQ (0, number_len);
+                            if (count != NULL)
+                                {
+                                    *count = number_len;
+                                }
+                            break;
+                        }
                 }
-            res *= 10;
-            res += (c - '0');
+            else
+                {
+                    CHECK_NEQ (0, isdigit (c));
+                    res *= 10;
+                    res += (c - '0');
+                }
         }
 
-    return res;
+    return sign * res;
 }
 
 mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count)
