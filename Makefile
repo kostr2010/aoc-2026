@@ -7,7 +7,7 @@ endif
 MAKEFLAGS += --warn-undefined-variables
 
 OUTDIR = .out
-CFLAGS = -I $(CURDIR) -std=c11 -Wpedantic -pedantic-errors -Wall -Wextra -Werror
+CFLAGS = -I $(CURDIR) -std=c11 -Wpedantic -pedantic-errors -Wall -Wextra -Werror -O0 -g
 
 $(OUTDIR)/%.o : $(CURDIR)/%.c
 	mkdir -p $(@D)

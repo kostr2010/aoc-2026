@@ -482,8 +482,6 @@ main ()
 
     const char fname_in[] = "5/input/in.txt";
 
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-
     unsigned res_part_1;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer_with_skip (fname_in, ' '),
