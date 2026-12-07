@@ -18,6 +18,10 @@
 #define MSTD_IMPL
 #include "mstd/include/mstd.h"
 
+// Major improvement that can be done for this task is to rewrite current
+// poor-man's tree implementation with direct indexing in array of size 10000
+// (since the results can not be larger)
+
 enum
 {
     MAX_BUTTON_PRESS_COUNT = 3,
