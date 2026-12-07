@@ -443,9 +443,6 @@ MSTD_TEST (part_1_input_1)
     const char fname_in[] = "5/test/part_1/in1.txt";
     const char fname_out[] = "5/test/part_1/out1.txt";
 
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
-
     test_part_1 (fname_in, fname_out);
 }
 
@@ -455,9 +452,6 @@ MSTD_TEST (part_2_input_1)
 
     const char fname_in[] = "5/test/part_2/in1.txt";
     const char fname_out[] = "5/test/part_2/out1.txt";
-
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
 
     test_part_2 (fname_in, fname_out);
 }
