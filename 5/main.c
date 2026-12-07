@@ -65,7 +65,6 @@ cmd_append (unsigned acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_APPEND);
     unsigned res = acc * 10 + cmd.si.a;
-    // printf ("%d[%d]=%d\n", acc, cmd.si.a, res);
     RET_RES_OR_ACC (res, acc);
 }
 
@@ -74,7 +73,6 @@ cmd_mul (unsigned acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_MUL);
     unsigned res = acc * cmd.si.a;
-    // printf ("%d[*%d]=%d\n", acc, cmd.si.a, res);
     RET_RES_OR_ACC (res, acc);
 }
 
@@ -83,7 +81,6 @@ cmd_div (unsigned acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_DIV);
     unsigned res = acc / cmd.si.a;
-    // printf ("%d[/%d]=%d\n", acc, cmd.si.a, res);
     RET_RES_OR_ACC (res, acc);
 }
 
@@ -91,9 +88,8 @@ unsigned
 cmd_replace (unsigned acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_REPL);
-    if (acc == 0)
+    if (acc == 0 && cmd.di.a == 0)
         {
-            // printf ("%d[%d->%d]=%d\n", acc, cmd.di.a, cmd.di.b, cmd.di.b);
             return cmd.di.b;
         }
     unsigned res = 0;
@@ -103,7 +99,6 @@ cmd_replace (unsigned acc, Cmd cmd)
             _Bool should_replace = digit == cmd.di.a;
             res += pow * (should_replace * cmd.di.b + !should_replace * digit);
         }
-    // printf ("%d[%d->%d]=%d\n", acc, cmd.di.a, cmd.di.b, res);
     RET_RES_OR_ACC (res, acc);
 }
 
@@ -117,14 +112,13 @@ cmd_oct (unsigned acc, Cmd cmd)
     unsigned res = 0;
     unsigned shift = LOG8_2;
     unsigned pow = 1;
-    // printf ("%d[oct]=", acc);
-    while (acc > 0)
+    unsigned tmp = acc;
+    while (tmp > 0)
         {
-            res += (acc & OCTAL_BIT_MASK) * pow;
-            acc >>= shift;
+            res += (tmp & OCTAL_BIT_MASK) * pow;
+            tmp >>= shift;
             pow *= 10;
         }
-    // printf ("%d\n", res);
     RET_RES_OR_ACC (res, acc);
 
 #undef OCTAL_BIT_MASK
@@ -136,7 +130,6 @@ cmd_bksp (unsigned acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_BKSP);
     unsigned res = acc / 10;
-    // printf ("%d[bksp]=%d\n", acc, res);
     RET_RES_OR_ACC (res, acc);
 }
 
@@ -362,6 +355,7 @@ solution (const char *chbuf, size_t count, size_t max_steps)
                     }
                 if (mstd_arr_len (results_cur) == 0)
                     {
+                        mstd_arr_delete (results_cur);
                         break;
                     }
                 mstd_algo_qsort (results_cur,
@@ -501,7 +495,7 @@ main ()
         CHECK_NONNULL (chbuf);
         res_part_2 = part_2 (chbuf, mstd_arr_len (chbuf));
     }
-    // CHECK_EQ (FIXME:, res_part_2);
+    CHECK_EQ (38494475, res_part_2);
 
     printf ("%d\n", res_part_2);
 }
