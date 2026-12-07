@@ -131,8 +131,11 @@ parse_int (const char *start, const char *end, size_t *count)
 {
     int sign = 1;
     int res = 0;
+
     const size_t max_len = end - start;
-    for (size_t number_len = 0; number_len < max_len; ++number_len)
+
+    size_t number_len;
+    for (number_len = 0; number_len < max_len; ++number_len)
         {
             char c = start[number_len];
             if (!isdigit (c))
@@ -153,11 +156,6 @@ parse_int (const char *start, const char *end, size_t *count)
                         }
                     else
                         {
-                            CHECK_NEQ (0, number_len);
-                            if (count != NULL)
-                                {
-                                    *count = number_len;
-                                }
                             break;
                         }
                 }
@@ -167,6 +165,12 @@ parse_int (const char *start, const char *end, size_t *count)
                     res *= 10;
                     res += (c - '0');
                 }
+        }
+
+    CHECK_NEQ (0, number_len);
+    if (count != NULL)
+        {
+            *count = number_len;
         }
 
     return sign * res;

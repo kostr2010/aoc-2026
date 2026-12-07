@@ -4,8 +4,8 @@
 
 ## Part 1
 
-**Input:**
-**Output:**
+**Input:** Location descriptions in `input/in.txt`
+**Output:** Coordinates of the `SHOVEL` location
 
 ## Part 2
 
