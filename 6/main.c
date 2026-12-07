@@ -246,6 +246,70 @@ mstd_arr (size_t) dijkstra (GraphNode *source)
     return dist;
 }
 
+mstd_arr (size_t) bfs (GraphNode *source)
+{
+    CHECK_NONNULL (source);
+    GraphNode *g = (source - source->id);
+    size_t graph_len = mstd_arr_len (g);
+
+    mstd_arr (size_t) dist = mstd_arr_new (size_t, stdlib_alloc ());
+    CHECK_NONNULL (dist);
+    dist = mstd_arr_fit (dist, graph_len);
+    CHECK_NONNULL (dist);
+
+    for (size_t i = 0; i < graph_len; ++i)
+        {
+            mstd_arr_push (dist, SIZE_MAX);
+        }
+    dist[source->id] = 0;
+
+    unsigned tag = source->id;
+    mstd_arr (GraphNode *) q = NULL;
+    MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, stdlib_alloc ()),
+                      mstd_arr_delete (q))
+    {
+        CHECK_NONNULL (q);
+
+        size_t q_start = 0;
+        size_t q_end = q_start;
+
+        q = mstd_arr_fit (q, 1);
+        CHECK_NONNULL (q);
+        mstd_arr_push (q, source);
+        ++q_end;
+        source->visit_tag = tag;
+
+        while (q_end > q_start)
+            {
+                GraphNode *cur = q[q_start];
+
+                // if true, then cur is disconnected
+                CHECK_NEQ (dist[cur->id], SIZE_MAX);
+
+                for (short i = 0; i < cur->neighbour_count; ++i)
+                    {
+                        GraphNode *n = g + cur->neighbours[i];
+                        if (n->visit_tag == tag)
+                            {
+                                continue;
+                            }
+                        n->visit_tag = tag;
+                        CHECK_EQ (dist[n->id], SIZE_MAX);
+                        dist[n->id] = dist[cur->id] + 1;
+
+                        q = mstd_arr_fit (q, 1);
+                        CHECK_NONNULL (q);
+                        mstd_arr_push (q, n);
+                        ++q_end;
+                    }
+                // remove the cur from the queue
+                ++q_start;
+            }
+    }
+
+    return dist;
+}
+
 mstd_arr (size_t) oppos_corner_dists (size_t *dists, size_t count, size_t h)
 {
     CHECK_NONNULL (dists);
@@ -307,7 +371,7 @@ part_1 (const mstd_view *lbuf, size_t count)
         mstd_arr (size_t) dists[MAX_CORNER_COUNT] = { 0 };
 
         MSTD_MACRO_SCOPE (dists[PIVOT_CORNER]
-                          = dijkstra (corners[PIVOT_CORNER]),
+                          = bfs /*dijkstra*/ (corners[PIVOT_CORNER]),
                           mstd_arr_delete (dists[PIVOT_CORNER]))
         {
             CHECK_NONNULL (dists[PIVOT_CORNER]);
@@ -334,7 +398,7 @@ part_1 (const mstd_view *lbuf, size_t count)
             CHECK_NEQ (SIZE_MAX, aux_corner);
 
             MSTD_MACRO_SCOPE (dists[aux_corner]
-                              = dijkstra (corners[aux_corner]),
+                              = bfs /*dijkstra*/ (corners[aux_corner]),
                               mstd_arr_delete (dists[aux_corner]))
             {
                 CHECK_NONNULL (dists[aux_corner]);
@@ -396,7 +460,7 @@ part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
         mstd_arr (size_t) dists[MAX_CORNER_COUNT] = { 0 };
 
         MSTD_MACRO_SCOPE (dists[PIVOT_CORNER]
-                          = dijkstra (corners[PIVOT_CORNER]),
+                          = bfs /*dijkstra*/ (corners[PIVOT_CORNER]),
                           mstd_arr_delete (dists[PIVOT_CORNER]))
         {
             CHECK_NONNULL (dists[PIVOT_CORNER]);
@@ -423,7 +487,7 @@ part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
             CHECK_NEQ (SIZE_MAX, aux_corner);
 
             MSTD_MACRO_SCOPE (dists[aux_corner]
-                              = dijkstra (corners[aux_corner]),
+                              = bfs /*dijkstra*/ (corners[aux_corner]),
                               mstd_arr_delete (dists[aux_corner]))
             {
                 CHECK_NONNULL (dists[aux_corner]);
@@ -547,6 +611,8 @@ test_part_2 (const char fname_in[], const char fname_out[],
         expected = (Coord){ .x = expected_buf[0], .y = expected_buf[1] };
     }
 
+    printf ("(%d,%d) vs (%d,%d)\n", actual.x, actual.y, expected.x,
+            expected.y);
     MSTD_TEST_ASSERT_EQ (actual.x, expected.x);
     MSTD_TEST_ASSERT_EQ (actual.y, expected.y);
 }
