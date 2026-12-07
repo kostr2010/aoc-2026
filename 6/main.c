@@ -18,9 +18,34 @@
 #define MSTD_IMPL
 #include "mstd/include/mstd.h"
 
+// Both parts can be reimplemented to work in linear time using this idea:
+// We can move perpendicularly to the edge if we advance two adjadecent rows
+// For part 1:
+// 1/ Calculate the side size by iterating the graph edge corner to corner
+// 2/ Advance perpendicularly to any side from center up to size / 2
+// For part 2:
+// 1/ Remember which nodes belong to which side
+// 2/ From each known point cast rays to the sides of the square
+// 3/ These projections give x and y coords
+// 4/ Perform same affine transformation
+
+// I implemented it using Dijkstra because coming up with these solutions
+// took me an entire sunday and i just want to finish this task
+// It is ugly
+// It is slow
+// It works
+// Except for when x1 == x2, division by zero occurs in c1 and c3 :)
+
+// If we want to keep code change to a minimum, here, dijkstra can be replaced
+// with simple BFS, since all vertices are same length.
+
 enum
 {
+    PIVOT_CORNER = 0,
+    CORNER_NEIGHBOUR_COUNT = 2,
+    EDGE_NEIGHBOUR_COUNT = 3,
     MAX_NEIGHBOUR_COUNT = 4,
+    MAX_CORNER_COUNT = 4,
 };
 
 enum
@@ -28,6 +53,14 @@ enum
     DELIM_DASH = '-',
     DELIM_COMMA = ',',
 };
+
+struct Coord
+{
+    unsigned id;
+    unsigned x;
+    unsigned y;
+};
+typedef struct Coord Coord;
 
 struct GraphNode
 {
@@ -118,158 +151,143 @@ is_invalid (GraphNode *gn)
 }
 
 _Bool
-is_corner (GraphNode *gn, unsigned gen)
+is_corner (GraphNode *gn)
 {
-    if (gen == 0)
-        {
-            return gn->neighbour_count == 2;
-        }
-    CHECK_NEQ (gen, 0);
-    CHECK_EQ (gn->neighbour_count, MAX_NEIGHBOUR_COUNT);
-
-    unsigned prev_gen = gen - 1;
-    for (short i = 0; i < gn->neighbour_count; ++i)
-        {
-            GraphNode *n = gn - gn->id + gn->neighbours[i];
-            if (n->visit_tag != prev_gen && n->visit_tag != gen)
-                {
-                    return 0;
-                }
-        }
-
-    return 1;
+    return gn->neighbour_count == CORNER_NEIGHBOUR_COUNT;
 }
 
 _Bool
-is_edge (GraphNode *gn, unsigned gen)
+is_edge (GraphNode *gn)
 {
-    if (gen == 0)
-        {
-            return gn->neighbour_count < MAX_NEIGHBOUR_COUNT;
-        }
-
-    if (gn->visit_tag != UINT_MAX)
-        {
-            return gn->visit_tag == gen;
-        }
-
-    unsigned prev_gen = gen - 1;
-    for (short i = 0; i < gn->neighbour_count; ++i)
-        {
-            GraphNode *n = gn - gn->id + gn->neighbours[i];
-            if (n->visit_tag == prev_gen)
-                {
-                    return 1;
-                }
-        }
-
-    return 0;
+    return is_corner (gn) || gn->neighbour_count == EDGE_NEIGHBOUR_COUNT;
 }
 
-void
-mark_edge (GraphNode *gn, unsigned gen)
+// hack to "capture" dist array in dijkstra comparator
+static size_t *DIST_PROXY = NULL;
+
+int
+dijkstra_cmp (const void *l, const void *r)
 {
-    CHECK_EQ (1, is_edge (gn, gen));
-
-    mstd_arr (GraphNode *) q = mstd_arr_new (GraphNode *, stdlib_alloc ());
-    q = mstd_arr_fit (q, 1);
-    CHECK_NONNULL (q);
-    mstd_arr_push (q, gn);
-    gn->visit_tag = gen;
-
-    size_t perimeter = 0;
-    size_t q_start = 0;
-    size_t q_end = 1;
-    while (q_end > q_start)
-        {
-            GraphNode *cur = q[q_start];
-            ++q_start;
-            perimeter++;
-            printf ("gen: %d id: %d\n", gen, cur->id);
-            // for (short i = 0; i < cur->neighbour_count; ++i)
-            //     {
-            //         printf ("n:%d\n", cur->neighbours[i]);
-            //     }
-            CHECK_EQ (1, is_edge (cur, gen));
-
-            for (short i = 0; i < cur->neighbour_count; ++i)
-                {
-                    GraphNode *n = cur - cur->id + cur->neighbours[i];
-                    if (n->visit_tag <= gen)
-                        {
-                            // printf ("%d rej, tag(%d) <= gen(%d)\n", n->id,
-                            //         n->visit_tag, gen);
-                            continue;
-                        }
-                    if (!is_edge (n, gen))
-                        {
-                            // printf ("%d rej, not edge\n", n->id);
-                            continue;
-                        }
-                    n->visit_tag = gen;
-                    q = mstd_arr_fit (q, 1);
-                    CHECK_NONNULL (q);
-                    mstd_arr_push (q, n);
-                    ++q_end;
-                }
-        }
-    CHECK_EQ (1, is_edge (gn, gen));
-
-    printf ("gen: %d P: %zu\n", gen, perimeter);
-
-    mstd_arr_delete (q);
+    CHECK_NONNULL (DIST_PROXY);
+    return DIST_PROXY[(*(const GraphNode **)l)->id]
+           < DIST_PROXY[(*(const GraphNode **)r)->id];
 }
 
-GraphNode *
-inner_edge (GraphNode *gn, unsigned gen)
+mstd_arr (size_t) dijkstra (GraphNode *source)
 {
-    CHECK_EQ (1, is_edge (gn, gen));
+    CHECK_NONNULL (source);
+    GraphNode *g = (source - source->id);
+    size_t graph_len = mstd_arr_len (g);
 
-    GraphNode *neighbour = NULL;
-    for (short i = 0; i < gn->neighbour_count; ++i)
-        {
-            GraphNode *n = gn - gn->id + gn->neighbours[i];
-            if (n->visit_tag > gen)
-                {
-                    return n;
-                }
-            if (n->visit_tag == gen)
-                {
-                    neighbour = n;
-                }
-        }
-    // edge case for when the edge is a single node
-    if (neighbour == NULL)
-        {
-            return NULL;
-        }
-    CHECK_EQ (1, is_corner (gn, gen));
-    // workaround for corners -- take the next element of the edge
-    for (short i = 0; i < neighbour->neighbour_count; ++i)
-        {
-            GraphNode *n
-                = neighbour - neighbour->id + neighbour->neighbours[i];
-            if (n->visit_tag > gen)
-                {
-                    return n;
-                }
-        }
+    mstd_arr (size_t) dist = mstd_arr_new (size_t, stdlib_alloc ());
+    CHECK_NONNULL (dist);
+    dist = mstd_arr_fit (dist, graph_len);
+    CHECK_NONNULL (dist);
 
-    return NULL;
+    for (size_t i = 0; i < graph_len; ++i)
+        {
+            mstd_arr_push (dist, SIZE_MAX);
+        }
+    dist[source->id] = 0;
+
+    unsigned tag = source->id;
+    mstd_arr (GraphNode *) q = NULL;
+    MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, stdlib_alloc ()),
+                      mstd_arr_delete (q))
+    {
+        CHECK_NONNULL (q);
+
+        for (size_t i = 0; i < graph_len; ++i)
+            {
+                if (is_invalid (g + i))
+                    {
+                        continue;
+                    }
+                q = mstd_arr_fit (q, 1);
+                CHECK_NONNULL (q);
+                mstd_arr_push (q, g + i);
+            }
+
+        size_t q_start = 0;
+        size_t q_end = mstd_arr_len (q);
+        while (q_end > q_start)
+            {
+                // make sure that the start of the q is the smallest distance
+                MSTD_MACRO_SCOPE (DIST_PROXY = dist, DIST_PROXY = NULL)
+                {
+                    mstd_algo_qsort (q + q_start, q + q_end,
+                                     sizeof (GraphNode *), dijkstra_cmp);
+                }
+
+                GraphNode *cur = q[q_start];
+                // if true, then cur is disconnected
+                CHECK_NEQ (dist[cur->id], SIZE_MAX);
+
+                for (short i = 0; i < cur->neighbour_count; ++i)
+                    {
+                        GraphNode *n = g + cur->neighbours[i];
+                        if (n->visit_tag == tag)
+                            {
+                                continue;
+                            }
+                        size_t dist_trhough_cur = dist[cur->id] + 1;
+                        if (dist_trhough_cur < dist[n->id])
+                            {
+                                dist[n->id] = dist_trhough_cur;
+                            }
+                    }
+
+                // remove the cur from the unvisited set
+                cur->visit_tag = tag;
+                ++q_start;
+            }
+    }
+
+    return dist;
+}
+
+mstd_arr (size_t) oppos_corner_dists (size_t *dists, size_t count, size_t h)
+{
+    CHECK_NONNULL (dists);
+    CHECK_NEQ (0, count);
+    CHECK_NEQ (0, h);
+
+    mstd_arr (size_t) oppos_dists = mstd_arr_new (size_t, stdlib_alloc ());
+    CHECK_NONNULL (oppos_dists);
+    oppos_dists = mstd_arr_fit (oppos_dists, count);
+    CHECK_NONNULL (oppos_dists);
+
+    for (size_t i = 0; i < count; ++i)
+        {
+            size_t dist = dists[i];
+            if (dist == SIZE_MAX)
+                {
+                    mstd_arr_push (oppos_dists, SIZE_MAX);
+                }
+            else
+                {
+                    mstd_arr_push (oppos_dists, 2 * h - dist);
+                }
+        }
+    CHECK_EQ (mstd_arr_len (dists), mstd_arr_len (oppos_dists));
+
+    return oppos_dists;
 }
 
 unsigned
 part_1 (const mstd_view *lbuf, size_t count)
 {
     unsigned res = 0;
+
     mstd_arr (GraphNode) graph = NULL;
     MSTD_MACRO_SCOPE (graph = parse_graph (lbuf, count),
                       mstd_arr_delete (graph))
     {
         CHECK_NONNULL (graph);
 
-        unsigned gen = 0;
-        GraphNode *edge = NULL;
+        GraphNode *corners[MAX_CORNER_COUNT] = { 0 };
+        size_t corner_count = 0;
+
         for (size_t i = 0; i < mstd_arr_len (graph); ++i)
             {
                 GraphNode *cur = graph + i;
@@ -277,33 +295,197 @@ part_1 (const mstd_view *lbuf, size_t count)
                     {
                         continue;
                     }
-                if (is_edge (cur, gen))
+                if (is_corner (cur))
                     {
-                        edge = cur;
-                        break;
+                        corners[corner_count++] = cur;
                     }
             }
-        CHECK_NONNULL (edge);
+        // must be exactly 4 corners
+        CHECK_EQ (corner_count, MAX_CORNER_COUNT);
 
-        do
+        // calculate distance to each point from pivot corner
+        mstd_arr (size_t) dists[MAX_CORNER_COUNT] = { 0 };
+
+        MSTD_MACRO_SCOPE (dists[PIVOT_CORNER]
+                          = dijkstra (corners[PIVOT_CORNER]),
+                          mstd_arr_delete (dists[PIVOT_CORNER]))
+        {
+            CHECK_NONNULL (dists[PIVOT_CORNER]);
+
+            // find out the len of the square side
+            size_t h = SIZE_MAX;
+            // select adjadecent corner
+            size_t aux_corner = SIZE_MAX;
+            for (size_t i = 0; i < MAX_CORNER_COUNT; ++i)
+                {
+                    if (i == PIVOT_CORNER)
+                        {
+                            continue;
+                        }
+                    size_t dist = dists[PIVOT_CORNER][corners[i]->id];
+                    if (dist < h)
+                        {
+                            h = dist;
+                            aux_corner = i;
+                        }
+                }
+
+            CHECK_NEQ (SIZE_MAX, h);
+            CHECK_NEQ (SIZE_MAX, aux_corner);
+
+            MSTD_MACRO_SCOPE (dists[aux_corner]
+                              = dijkstra (corners[aux_corner]),
+                              mstd_arr_delete (dists[aux_corner]))
             {
-                printf ("gen: %d id: %d (#neighbours %d)\n", gen, edge->id,
-                        edge->neighbour_count);
-                res = edge->id;
-                mark_edge (edge, gen);
-                edge = inner_edge (edge, gen);
-                ++gen;
+                CHECK_NONNULL (dists[aux_corner]);
+
+                // dist from center to adjadecent corners should be equal to h
+                for (size_t i = 0; i < mstd_arr_len (graph); ++i)
+                    {
+                        GraphNode *cur = graph + i;
+                        if (is_invalid (cur))
+                            {
+                                continue;
+                            }
+
+                        if (dists[aux_corner][cur->id] == h
+                            && dists[PIVOT_CORNER][cur->id] == h)
+                            {
+                                res = cur->id;
+                                break;
+                            }
+                    }
             }
-        while (edge != NULL);
+        }
     }
 
     return res;
 }
 
-unsigned
-part_2 (void)
+Coord
+part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
+        size_t ccount, size_t target)
 {
-    return 0;
+    Coord res = { .x = 0, .y = 0 };
+
+    mstd_arr (GraphNode) graph = NULL;
+    MSTD_MACRO_SCOPE (graph = parse_graph (lbuf, lcount),
+                      mstd_arr_delete (graph))
+    {
+        CHECK_NONNULL (graph);
+
+        GraphNode *corners[MAX_CORNER_COUNT] = { 0 };
+        size_t corner_count = 0;
+
+        for (size_t i = 0; i < mstd_arr_len (graph); ++i)
+            {
+                GraphNode *cur = graph + i;
+                if (is_invalid (cur))
+                    {
+                        continue;
+                    }
+                if (is_corner (cur))
+                    {
+                        corners[corner_count++] = cur;
+                    }
+            }
+        // must be exactly 4 corners
+        CHECK_EQ (corner_count, MAX_CORNER_COUNT);
+
+        // calculate distance to each point from pivot corner
+        mstd_arr (size_t) dists[MAX_CORNER_COUNT] = { 0 };
+
+        MSTD_MACRO_SCOPE (dists[PIVOT_CORNER]
+                          = dijkstra (corners[PIVOT_CORNER]),
+                          mstd_arr_delete (dists[PIVOT_CORNER]))
+        {
+            CHECK_NONNULL (dists[PIVOT_CORNER]);
+
+            // find out the len of the square side
+            size_t h = SIZE_MAX;
+            // select adjadecent corner
+            size_t aux_corner = SIZE_MAX;
+            for (size_t i = 0; i < MAX_CORNER_COUNT; ++i)
+                {
+                    if (i == PIVOT_CORNER)
+                        {
+                            continue;
+                        }
+                    size_t dist = dists[PIVOT_CORNER][corners[i]->id];
+                    if (dist < h)
+                        {
+                            h = dist;
+                            aux_corner = i;
+                        }
+                }
+
+            CHECK_NEQ (SIZE_MAX, h);
+            CHECK_NEQ (SIZE_MAX, aux_corner);
+
+            MSTD_MACRO_SCOPE (dists[aux_corner]
+                              = dijkstra (corners[aux_corner]),
+                              mstd_arr_delete (dists[aux_corner]))
+            {
+                CHECK_NONNULL (dists[aux_corner]);
+
+                CHECK_EQ (3, ccount);
+
+                // Very bad-ugly solution to the linear systems
+                // (1) -- (x,y) from the distances from adjadecent corners l, r
+                //
+                // | l = x + y      ->  | x = (l - r + h) / 2
+                // | r = h - x + y  ->  | y = (l + r - h) / 2
+                //
+                // (2) -- affine transform reversed for 3 known points
+                // | x_ = c1 * x + c2 * y + b1
+                // | y_ = c3 * x + c4 * y + b2
+
+                // 0
+                int l0 = dists[PIVOT_CORNER][coords[0].id];
+                int r0 = dists[aux_corner][coords[0].id];
+                int x0 = (l0 - r0 + h) / 2;
+                int y0 = (l0 + r0 - h) / 2;
+                int x0_ = coords[0].x;
+                int y0_ = coords[0].y;
+
+                // 1
+                int l1 = dists[PIVOT_CORNER][coords[1].id];
+                int r1 = dists[aux_corner][coords[1].id];
+                int x1 = (l1 - r1 + h) / 2;
+                int y1 = (l1 + r1 - h) / 2;
+                int x1_ = coords[1].x;
+                int y1_ = coords[1].y;
+
+                // 2
+                int l2 = dists[PIVOT_CORNER][coords[2].id];
+                int r2 = dists[aux_corner][coords[2].id];
+                int x2 = (l2 - r2 + h) / 2;
+                int y2 = (l2 + r2 - h) / 2;
+                int x2_ = coords[2].x;
+                int y2_ = coords[2].y;
+
+                int c2 = ((x2_ - x0_) * (x1 - x0) - (x2 - x0) * (x1_ - x0_))
+                         / ((y2 - y0) * (x1 - x0) - (y1 - y0) * (x2 - x0));
+                int c4 = ((y2_ - y0_) * (x1 - x0) - (x2 - x0) * (y1_ - y0_))
+                         / ((y2 - y0) * (x1 - x0) - (y1 - y0) * (x2 - x0));
+                int c1 = ((x1_ - x0_) - c2 * (y1 - y0)) / (x1 - x0);
+                int c3 = ((y1_ - y0_) - c4 * (y1 - y0)) / (x1 - x0);
+                int b1 = x0_ - c1 * x0 - c2 * y0;
+                int b2 = y0_ - c3 * x0 - c4 * y0;
+
+                int l = dists[PIVOT_CORNER][target];
+                int r = dists[aux_corner][target];
+                int x = (l - r + h) / 2;
+                int y = (l + r - h) / 2;
+
+                res.id = target;
+                res.x = c1 * x + c2 * y + b1;
+                res.y = c3 * x + c4 * y + b2;
+            }
+        }
+    }
+
+    return res;
 }
 
 static void
@@ -337,15 +519,36 @@ test_part_1 (const char fname_in[], const char fname_out[])
 }
 
 static void
-test_part_2 (const char fname_in[], const char fname_out[])
+test_part_2 (const char fname_in[], const char fname_out[],
+             const Coord *coords, size_t ccount, size_t target)
 {
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
-    unsigned actual = part_2 ();
+    Coord actual;
+    mstd_arr (char) chbuf = NULL;
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
+        mstd_arr (mstd_view) lbuf = NULL;
+        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
+                          mstd_arr_delete (lbuf))
+        {
+            CHECK_NONNULL (lbuf);
+            actual
+                = part_2 (lbuf, mstd_arr_len (lbuf), coords, ccount, target);
+        }
+    }
 
-    unsigned expected = 0;
+    Coord expected;
+    mstd_arr (unsigned) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_unsigned_buffer (fname_out),
+                      mstd_arr_delete (expected_buf))
+    {
+        MSTD_TEST_ASSERT_EQ (2, mstd_arr_len (expected_buf));
+        expected = (Coord){ .x = expected_buf[0], .y = expected_buf[1] };
+    }
 
-    MSTD_TEST_ASSERT_EQ (actual, expected);
+    MSTD_TEST_ASSERT_EQ (actual.x, expected.x);
+    MSTD_TEST_ASSERT_EQ (actual.y, expected.y);
 }
 
 MSTD_TEST (part_1_input_1)
@@ -354,9 +557,6 @@ MSTD_TEST (part_1_input_1)
 
     const char fname_in[] = "6/test/part_1/in1.txt";
     const char fname_out[] = "6/test/part_1/out1.txt";
-
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
 
     test_part_1 (fname_in, fname_out);
 }
@@ -368,10 +568,13 @@ MSTD_TEST (part_2_input_1)
     const char fname_in[] = "6/test/part_2/in1.txt";
     const char fname_out[] = "6/test/part_2/out1.txt";
 
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
+    Coord coords[] = {
+        { .id = 1, .x = 11, .y = 20 },
+        { .id = 2, .x = 10, .y = 22 },
+        { .id = 3, .x = 12, .y = 20 },
+    };
 
-    test_part_2 (fname_in, fname_out);
+    test_part_2 (fname_in, fname_out, coords, ARR_LEN (coords), 7);
 }
 
 MSTD_TEST_SUITE (tests, part_1_input_1, part_2_input_1);
@@ -379,12 +582,12 @@ MSTD_TEST_SUITE (tests, part_1_input_1, part_2_input_1);
 int
 main ()
 {
-    // if (0
-    //     != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE,
-    //                             simple_pretest, simple_posttest))
-    //     {
-    //         return EXIT_FAILURE;
-    //     }
+    if (0
+        != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE,
+                                simple_pretest, simple_posttest))
+        {
+            return EXIT_FAILURE;
+        }
 
     (void)tests;
 
@@ -407,13 +610,34 @@ main ()
         }
     }
 
-    unsigned res_part_2;
-
-    res_part_2 = part_2 ();
-
-    // CHECK_EQ (FIXME:, res_part_1);
-    // CHECK_EQ (FIXME:, res_part_2);
+    CHECK_EQ (1555, res_part_1);
 
     printf ("%d\n", res_part_1);
-    printf ("%d\n", res_part_2);
+
+    Coord res_part_2;
+    chbuf = NULL;
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
+
+        mstd_arr (mstd_view) lbuf = NULL;
+        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
+                          mstd_arr_delete (lbuf))
+        {
+            CHECK_NONNULL (lbuf);
+            Coord coords[] = {
+                { .id = 1, .x = 47, .y = 30 },
+                { .id = 2, .x = 29, .y = 59 },
+                { .id = 3, .x = 56, .y = 35 },
+            };
+            res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf), coords,
+                                 ARR_LEN (coords), 2026);
+        }
+    }
+
+    CHECK_EQ (30, res_part_2.x);
+    CHECK_EQ (50, res_part_2.y);
+
+    printf ("%d,%d\n", res_part_2.x, res_part_2.y);
 }
