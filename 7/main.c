@@ -365,6 +365,47 @@ mstd_arr (Location) parse_locations (mstd_view *lbuf, size_t lcount)
     return locations;
 }
 
+Location *
+get_first_recipe (Location *locations, size_t locations_count, mstd_view desc)
+{
+    Location mock = { .desc = desc };
+    Location *first_recipe
+        = mstd_algo_lower_bound (locations, locations + locations_count,
+                                 sizeof (Location), location_cmp, &mock);
+    CHECK_NONNULL (first_recipe);
+    CHECK_NEQ (first_recipe, locations + locations_count);
+    CHECK_EQ (
+        0, strncmp (first_recipe->desc.data, mock.desc.data, mock.desc.count));
+    return first_recipe;
+}
+
+Location *
+get_next_recipe (Location *locations, size_t locations_count, mstd_view desc)
+{
+    Location mock = { .desc = desc };
+    Location *last_recipe
+        = mstd_algo_upper_bound (locations, locations + locations_count,
+                                 sizeof (Location), location_cmp, &mock);
+    CHECK_NONNULL (last_recipe);
+    CHECK_EQ (0, strncmp ((last_recipe - 1)->desc.data, mock.desc.data,
+                          mock.desc.count));
+    return last_recipe;
+}
+
+mstd_view *
+find_in_eval_stack (mstd_view *stack, size_t stack_len, mstd_view desc)
+{
+    for (size_t i = 0; i < stack_len; ++i)
+        {
+            mstd_view d = stack[i];
+            if (!mstd_view_cmp (&desc, &d) && !mstd_view_cmp (&d, &desc))
+                {
+                    return stack + i;
+                }
+        }
+    return NULL;
+}
+
 Coordinates
 solve (Location *locations, size_t locations_count, Location *expr)
 {
@@ -374,15 +415,15 @@ solve (Location *locations, size_t locations_count, Location *expr)
 
     Coordinates res = { 0 };
 
-    mstd_arr (Location *) eval_stack = NULL;
-    MSTD_MACRO_SCOPE (eval_stack = mstd_arr_new (Location *, stdlib_alloc ()),
+    mstd_arr (mstd_view) eval_stack = NULL;
+    MSTD_MACRO_SCOPE (eval_stack = mstd_arr_new (mstd_view, stdlib_alloc ()),
                       mstd_arr_delete (eval_stack))
     {
         CHECK_NONNULL (eval_stack);
         eval_stack = mstd_arr_fit (eval_stack, locations_count);
         CHECK_NONNULL (eval_stack);
 
-        mstd_arr_push (eval_stack, expr);
+        mstd_arr_push (eval_stack, expr->desc);
 
 #define STACK_MAX_SIZE 10000
         while (mstd_arr_len (eval_stack) != 0)
@@ -391,86 +432,126 @@ solve (Location *locations, size_t locations_count, Location *expr)
                     {
                         CHECK_NONNULL (NULL);
                     }
-                Location *top = *(mstd_arr_back (eval_stack));
+                mstd_view top = *(mstd_arr_back (eval_stack));
+                Location *top_first
+                    = get_first_recipe (locations, locations_count, top);
+                Location *top_last
+                    = get_next_recipe (locations, locations_count, top);
 
-                if (top->is_resolved)
+                _Bool is_resolved = 0;
+                Coordinates coords = { 0 };
+                for (Location *loc = top_first; loc < top_last; ++loc)
                     {
+                        if (loc->is_resolved)
+                            {
+                                // DEBUG
+                                if (is_resolved)
+                                    {
+                                        CHECK_EQ (coords.x, loc->coords.x);
+                                        CHECK_EQ (coords.y, loc->coords.y);
+                                    }
+                                is_resolved = 1;
+                                coords = loc->coords;
+                            }
+                    }
+                if (is_resolved)
+                    {
+                        for (Location *loc = top_first; loc < top_last; ++loc)
+                            {
+
+                                loc->is_resolved = 1;
+                                loc->coords = coords;
+                            }
                         mstd_arr_pop (eval_stack);
                         continue;
                     }
-                switch (top->kind)
+
+                for (Location *loc = top_first; loc < top_last; ++loc)
                     {
-                    case LOCATION_RELATIVE:
-                        {
-                            Location rel_mock = { .desc = top->rel.desc };
-                            Location *rel = mstd_algo_lower_bound (
-                                locations, locations + locations_count,
-                                sizeof (Location), location_cmp, &rel_mock);
-
-                            CHECK_NONNULL (rel);
-                            CHECK_NEQ (rel, locations + locations_count);
-                            CHECK_EQ (0, strncmp (rel->desc.data,
-                                                  rel_mock.desc.data,
-                                                  rel_mock.desc.count));
-                            if (!rel->is_resolved)
+                        _Bool pushed_to_stack_or_resolved = 0;
+                        switch (loc->kind)
+                            {
+                            case LOCATION_RELATIVE:
                                 {
-                                    eval_stack = mstd_arr_fit (eval_stack, 1);
-                                    mstd_arr_push (eval_stack, rel);
-                                    break;
-                                }
-                            top->is_resolved = 1;
-                            top->coords.x = rel->coords.x + top->rel.offset.x;
-                            top->coords.y = rel->coords.y + top->rel.offset.y;
-                        };
-                        break;
-                    case LOCATION_BETWEEN:
-                        {
-                            Location r_mock = { .desc = top->mid.desc_r };
-                            Location *r = mstd_algo_lower_bound (
-                                locations, locations + locations_count,
-                                sizeof (Location), location_cmp, &r_mock);
-
-                            printf ("==========\n");
-                            dump_location (*top);
-                            dump_location (*r);
-                            printf ("==========\n");
-                            CHECK_NONNULL (r);
-                            CHECK_NEQ (r, locations + locations_count);
-                            CHECK_EQ (0,
-                                      strncmp (r->desc.data, r_mock.desc.data,
-                                               r_mock.desc.count));
-
-                            if (!r->is_resolved)
+                                    if (NULL
+                                        != find_in_eval_stack (
+                                            eval_stack,
+                                            mstd_arr_len (eval_stack),
+                                            loc->rel.desc))
+                                        {
+                                            break;
+                                        }
+                                    Location *rel = get_first_recipe (
+                                        locations, locations_count,
+                                        loc->rel.desc);
+                                    if (!rel->is_resolved)
+                                        {
+                                            eval_stack
+                                                = mstd_arr_fit (eval_stack, 1);
+                                            mstd_arr_push (eval_stack,
+                                                           loc->rel.desc);
+                                            pushed_to_stack_or_resolved = 1;
+                                            break;
+                                        }
+                                    loc->is_resolved = 1;
+                                    loc->coords.x
+                                        = rel->coords.x + loc->rel.offset.x;
+                                    loc->coords.y
+                                        = rel->coords.y + loc->rel.offset.y;
+                                    pushed_to_stack_or_resolved = 1;
+                                };
+                                break;
+                            case LOCATION_BETWEEN:
                                 {
-                                    eval_stack = mstd_arr_fit (eval_stack, 1);
-                                    mstd_arr_push (eval_stack, r);
-                                    break;
-                                }
+                                    if (NULL
+                                        != find_in_eval_stack (
+                                            eval_stack,
+                                            mstd_arr_len (eval_stack),
+                                            loc->mid.desc_r))
+                                        {
+                                            break;
+                                        }
 
-                            Location l_mock = { .desc = top->mid.desc_l };
-                            Location *l = mstd_algo_lower_bound (
-                                locations, locations + locations_count,
-                                sizeof (Location), location_cmp, &l_mock);
+                                    Location *r = get_first_recipe (
+                                        locations, locations_count,
+                                        loc->mid.desc_r);
+                                    if (!r->is_resolved)
+                                        {
+                                            eval_stack
+                                                = mstd_arr_fit (eval_stack, 1);
+                                            mstd_arr_push (eval_stack,
+                                                           loc->mid.desc_r);
+                                            pushed_to_stack_or_resolved = 1;
+                                            break;
+                                        }
 
-                            CHECK_NONNULL (l);
-                            CHECK_NEQ (l, locations + locations_count);
-                            CHECK_EQ (0,
-                                      strncmp (l->desc.data, l_mock.desc.data,
-                                               l_mock.desc.count));
+                                    Location *l = get_first_recipe (
+                                        locations, locations_count,
+                                        loc->mid.desc_l);
+                                    if (!l->is_resolved)
+                                        {
+                                            eval_stack
+                                                = mstd_arr_fit (eval_stack, 1);
+                                            mstd_arr_push (eval_stack,
+                                                           loc->mid.desc_l);
+                                            pushed_to_stack_or_resolved = 1;
+                                            break;
+                                        }
 
-                            if (!l->is_resolved)
-                                {
-                                    eval_stack = mstd_arr_fit (eval_stack, 1);
-                                    mstd_arr_push (eval_stack, l);
-                                    break;
-                                }
-                            top->is_resolved = 1;
-                            top->coords.x = (l->coords.x + r->coords.x) / 2;
-                            top->coords.y = (l->coords.y + r->coords.y) / 2;
-                        };
-                        break;
-                    default:
-                        CHECK_NONNULL (NULL);
+                                    loc->is_resolved = 1;
+                                    loc->coords.x
+                                        = (l->coords.x + r->coords.x) / 2;
+                                    loc->coords.y
+                                        = (l->coords.y + r->coords.y) / 2;
+                                };
+                                break;
+                            default:
+                                CHECK_NONNULL (NULL);
+                            }
+                        if (pushed_to_stack_or_resolved)
+                            {
+                                break;
+                            }
                     }
             }
 #undef STACK_MAX_SIZE
