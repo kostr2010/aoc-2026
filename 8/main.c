@@ -18,14 +18,12 @@
 #include "mstd/include/mstd.h"
 
 // More or less OK solution
-// Need to improve `seq_num_to_step` method performance
-// Need to benchmark STEP_CACHE_HOLE vs eager step cache approaches
 
 struct Input
 {
     mstd_view seed;
-    size_t pass_start;
-    size_t pass_len;
+    uint64_t pass_start;
+    uint64_t pass_len;
 };
 typedef struct Input Input;
 
@@ -55,7 +53,7 @@ parse_input (mstd_view *lbuf, size_t lcount)
     assert (ptr < end);
 
     const char *seed_start = ptr;
-    while (!isspace (*ptr))
+    while (ptr < end && !isspace (*ptr))
         {
             ++ptr;
         }
@@ -113,17 +111,42 @@ parse_input (mstd_view *lbuf, size_t lcount)
     return res;
 }
 
-size_t
-seq_last (mstd_view seed, size_t step)
+uint64_t
+seq_last (mstd_view seed, uint64_t step)
 {
-    size_t sum_of_step_len = step * (1 + step) / 2;
+    uint64_t sum_of_step_len = step * (1 + step) / 2;
     return mstd_view_len (seed) + sum_of_step_len;
 }
 
-size_t
-seq_num_to_step (mstd_view seed, size_t idx)
+uint64_t
+isqrt (uint64_t n)
 {
-    size_t step = 1;
+    uint64_t lo = 0;
+    // approx sqrt(UINT64_MAX)
+    uint64_t hi = UINT64_MAX >> (sizeof (uint64_t) * 8 / 2);
+
+    while (lo < hi)
+        {
+            uint64_t mid = lo + (hi - lo + 1) / 2;
+
+            if (mid * mid <= n)
+                lo = mid;
+            else
+                hi = mid - 1;
+        }
+    return lo;
+}
+
+uint64_t
+seq_num_to_step (mstd_view seed, uint64_t idx)
+{
+    uint64_t seed_len = mstd_view_len (seed);
+    if (idx <= seed_len)
+        {
+            return idx;
+        }
+    // since mstd_view_len (seed) + k(k+1)/2 need to be >= idx
+    uint64_t step = isqrt (2 * (idx - seed_len));
 
     while (seq_last (seed, step) < idx)
         {
@@ -134,49 +157,19 @@ seq_num_to_step (mstd_view seed, size_t idx)
 }
 
 char
-seq (mstd_view seed, size_t num, mstd_arr (char) * step_cache)
+seq (mstd_view seed, uint64_t num)
 {
-#define STEP_CACHE_HOLE (char)0
+    const size_t seed_len = mstd_view_len (seed);
 
-    if (num <= mstd_view_len (seed))
+    uint64_t idx = num;
+    while (idx > seed_len)
         {
-            return *(const char *)mstd_view_at (seed, num - 1);
+            uint64_t step = seq_num_to_step (seed, idx);
+            uint64_t step_seq_last = seq_last (seed, step);
+            idx = step + step_seq_last - idx;
         }
 
-    size_t step = seq_num_to_step (seed, num);
-
-    size_t step_seq_last = seq_last (seed, step);
-    size_t step_seq_first = step_seq_last - step + 1;
-
-    mstd_arr (char) cached_step = step_cache[step];
-    if (cached_step == NULL)
-        {
-            cached_step = mstd_arr_new (char, stdlib_alloc ());
-            CHECK_NONNULL (cached_step);
-            cached_step = mstd_arr_fit (cached_step, step);
-            CHECK_NONNULL (cached_step);
-
-            for (size_t i = 0; i < step; ++i)
-                {
-                    cached_step[i] = STEP_CACHE_HOLE;
-                }
-
-            step_cache[step] = cached_step;
-        }
-
-    size_t i = num - step_seq_first;
-    assert (i < step);
-
-    char cached_res = cached_step[i];
-    if (cached_res == STEP_CACHE_HOLE)
-        {
-            cached_res = seq (seed, step + step - 1 - i, step_cache);
-            cached_step[i] = cached_res;
-        }
-
-    return cached_res;
-
-#undef STEP_CACHE_HOLE
+    return *(const char *)mstd_view_at (seed, idx - 1);
 }
 
 mstd_arr (char) solve (Input in)
@@ -186,36 +179,10 @@ mstd_arr (char) solve (Input in)
     res = mstd_arr_fit (res, in.pass_len);
     CHECK_NONNULL (res);
 
-    size_t seq_end = in.pass_start + in.pass_len;
-    size_t last_step = seq_num_to_step (in.seed, seq_end);
-
-    mstd_arr (mstd_arr (char)) step_cache = NULL;
-    MSTD_MACRO_SCOPE (step_cache
-                      = mstd_arr_new (mstd_arr (char), stdlib_alloc ()),
-                      mstd_arr_delete (step_cache))
-    {
-        CHECK_NONNULL (step_cache);
-        step_cache = mstd_arr_fit (step_cache, last_step);
-        CHECK_NONNULL (step_cache);
-        for (size_t i = 0; i < last_step + 1; ++i)
-            {
-                mstd_arr_push (step_cache, NULL);
-            }
-
-        for (size_t i = in.pass_start; i < in.pass_start + in.pass_len; ++i)
-            {
-                mstd_arr_push (res, seq (in.seed, i, step_cache));
-            }
-
-        for (size_t i = 0; i < mstd_arr_len (step_cache); ++i)
-            {
-                if (step_cache[i] == NULL)
-                    {
-                        continue;
-                    }
-                mstd_arr_delete (step_cache[i]);
-            }
-    }
+    for (uint64_t i = in.pass_start; i < in.pass_start + in.pass_len; ++i)
+        {
+            mstd_arr_push (res, seq (in.seed, i));
+        }
 
     return res;
 }
