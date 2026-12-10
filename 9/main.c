@@ -17,20 +17,37 @@
 #define MSTD_IMPL
 #include "mstd/include/mstd.h"
 
+typedef unsigned direction_holder_t;
+
 enum
 {
-    IDX_LEFT,
-    IDX_RIGHT,
-    IDX_ABOVE,
-    IDX_BELOW,
+    DFS_START_TILE_IDX = 0,
+};
+
+enum Direction
+{
+    LEFT,
+    RIGHT,
+    ABOVE,
+    BELOW,
+    DIRECTION_FIRST = LEFT,
+    DIRECTION_LAST = BELOW,
+};
+typedef enum Direction Direction;
+
+Direction OPPOSING_DIRECTIONS[] = {
+    [LEFT] = RIGHT,
+    [RIGHT] = LEFT,
+    [ABOVE] = BELOW,
+    [BELOW] = ABOVE,
 };
 
 enum Tile
 {
     TILE_OBSTRUCTION = '#',
     TILE_DAMAGED = '.',
-    TILE_VERTICAL = '-',
-    TILE_HORIZONTAL = '|',
+    TILE_VERTICAL = '|',
+    TILE_HORIZONTAL = '-',
     TILE_CORNER_BELOW_RIGHT = 'F',
     TILE_CORNER_BELOW_LEFT = '7',
     TILE_CORNER_ABOVE_RIGHT = 'L',
@@ -56,16 +73,16 @@ int const TILE_COSTS[] = {
     [TILE_CORNER_ABOVE_LEFT] = 13,
 };
 
-unsigned const TILE_CONNECTIONS[] = {
+direction_holder_t const TILE_CONNECTIONS[] = {
     [TILE_OBSTRUCTION] = 0x0,
-    [TILE_DAMAGED] = 0x0 | (0x1 << IDX_LEFT) | (0x1 << IDX_RIGHT)
-                     | (0x1 << IDX_ABOVE) | (0x1 << IDX_BELOW),
-    [TILE_VERTICAL] = 0x0 | (0x1 << IDX_ABOVE) | (0x1 << IDX_BELOW),
-    [TILE_HORIZONTAL] = 0x0 | (0x1 << IDX_LEFT) | (0x1 << IDX_RIGHT),
-    [TILE_CORNER_BELOW_RIGHT] = 0x0 | (0x1 << IDX_RIGHT) | (0x1 << IDX_BELOW),
-    [TILE_CORNER_BELOW_LEFT] = 0x0 | (0x1 << IDX_LEFT) | (0x1 << IDX_BELOW),
-    [TILE_CORNER_ABOVE_RIGHT] = 0x0 | (0x1 << IDX_RIGHT) | (0x1 << IDX_ABOVE),
-    [TILE_CORNER_ABOVE_LEFT] = 0x0 | (0x1 << IDX_LEFT) | (0x1 << IDX_ABOVE),
+    [TILE_DAMAGED]
+    = 0x0 | (0x1 << LEFT) | (0x1 << RIGHT) | (0x1 << ABOVE) | (0x1 << BELOW),
+    [TILE_VERTICAL] = 0x0 | (0x1 << ABOVE) | (0x1 << BELOW),
+    [TILE_HORIZONTAL] = 0x0 | (0x1 << LEFT) | (0x1 << RIGHT),
+    [TILE_CORNER_BELOW_RIGHT] = 0x0 | (0x1 << RIGHT) | (0x1 << BELOW),
+    [TILE_CORNER_BELOW_LEFT] = 0x0 | (0x1 << LEFT) | (0x1 << BELOW),
+    [TILE_CORNER_ABOVE_RIGHT] = 0x0 | (0x1 << RIGHT) | (0x1 << ABOVE),
+    [TILE_CORNER_ABOVE_LEFT] = 0x0 | (0x1 << LEFT) | (0x1 << ABOVE),
 };
 
 struct Input
@@ -135,7 +152,73 @@ is_damaged_cb (const void *idx_p, const void *grid_p)
 }
 
 _Bool
-restore_cell (size_t idx, Input in)
+is_in_bounds (size_t idx, Direction dir, Input in)
+{
+    switch (dir)
+        {
+        case LEFT:
+            return (idx % in.grid_width) >= 1;
+        case RIGHT:
+            return (idx % in.grid_width) < in.grid_width - 1;
+        case ABOVE:
+            return idx >= in.grid_width;
+        case BELOW:
+            return idx + in.grid_width < in.grid_width * in.grid_height;
+        default:
+            CHECK_NONNULL (NULL);
+        }
+}
+
+size_t
+get_idx_in_direction (size_t idx, Direction dir, Input in)
+{
+    CHECK_EQ (1, is_in_bounds (idx, dir, in));
+
+    switch (dir)
+        {
+        case LEFT:
+            return idx - 1;
+        case RIGHT:
+            return idx + 1;
+        case ABOVE:
+            return idx - in.grid_width;
+        case BELOW:
+            return idx + in.grid_width;
+        default:
+            CHECK_NONNULL (NULL);
+        }
+}
+
+direction_holder_t
+get_available_connections (size_t idx, Input in, _Bool is_conservative)
+{
+    if (!is_damaged (idx, in.grid))
+        {
+            return TILE_CONNECTIONS[in.grid[idx]];
+        }
+
+    direction_holder_t available_connections = 0x0;
+    for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+        {
+            if (!is_in_bounds (idx, d, in))
+                {
+                    continue;
+                }
+            Tile neighbour = in.grid[get_idx_in_direction (idx, d, in)];
+            if (!is_conservative && neighbour == TILE_DAMAGED)
+                {
+                    continue;
+                }
+            available_connections |= (!!(TILE_CONNECTIONS[neighbour]
+                                         & (0x1 << OPPOSING_DIRECTIONS[d]))
+                                      << d);
+        }
+
+    return available_connections;
+}
+
+_Bool
+restore_cell (size_t idx, Input in, _Bool is_conservative)
 {
     if (!is_damaged (idx, in.grid))
         {
@@ -143,35 +226,18 @@ restore_cell (size_t idx, Input in)
         }
 
     CHECK_EQ (in.grid[idx], TILE_DAMAGED);
-
-    Tile tile_above = (idx < in.grid_width) ? TILE_OBSTRUCTION
-                                            : in.grid[idx - in.grid_width];
-    Tile tile_below = (idx + in.grid_width >= in.grid_width * in.grid_height)
-                          ? TILE_OBSTRUCTION
-                          : in.grid[idx + in.grid_width];
-    Tile tile_left
-        = ((idx % in.grid_width) < 1) ? TILE_OBSTRUCTION : in.grid[idx - 1];
-    Tile tile_right = ((idx % in.grid_width) == in.grid_width - 1)
-                          ? TILE_OBSTRUCTION
-                          : in.grid[idx + 1];
-
-    printf ("Cell %zu (%c); above:%c; below:%c; left:%c; right:%c\n", idx,
-            in.grid[idx], tile_above, tile_below, tile_left, tile_right);
-
-    unsigned cur_connections
-        = 0x0
-          | (!!(TILE_CONNECTIONS[tile_above] & 0x1 << IDX_BELOW)) << IDX_ABOVE
-          | (!!(TILE_CONNECTIONS[tile_below] & 0x1 << IDX_ABOVE)) << IDX_BELOW
-          | (!!(TILE_CONNECTIONS[tile_left] & 0x1 << IDX_RIGHT)) << IDX_LEFT
-          | (!!(TILE_CONNECTIONS[tile_right] & 0x1 << IDX_LEFT)) << IDX_RIGHT;
+    direction_holder_t available_connections
+        = get_available_connections (idx, in, is_conservative);
 
     for (size_t i = 0; i < ARR_LEN (TILES); ++i)
         {
             const Tile tile = TILES[i];
-            if (cur_connections == TILE_CONNECTIONS[tile])
+            if (tile == TILE_DAMAGED || tile == TILE_OBSTRUCTION)
                 {
-                    printf ("changed %zu from %c to %c\n", idx, in.grid[idx],
-                            tile);
+                    continue;
+                }
+            if (available_connections == TILE_CONNECTIONS[tile])
+                {
                     in.grid[idx] = tile;
                     return 1;
                 }
@@ -181,7 +247,22 @@ restore_cell (size_t idx, Input in)
 }
 
 void
-restore_input (Input in)
+dump_input (Input in)
+{
+    printf ("\n");
+    for (size_t i = 0; i < in.grid_height; ++i)
+        {
+            for (size_t j = 0; j < in.grid_width; ++j)
+                {
+                    printf ("%c", in.grid[i * in.grid_width + j]);
+                }
+            printf ("\n");
+        }
+    printf ("\n");
+}
+
+void
+deduce_input (Input in)
 {
     mstd_arr (size_t) roots = NULL;
 
@@ -195,15 +276,18 @@ restore_input (Input in)
 
         for (size_t i = 0; i < grid_size; ++i)
             {
+                if (!is_damaged (i, in.grid))
+                    {
+                        continue;
+                    }
                 mstd_arr_push (roots, i);
             }
 
         size_t *roots_begin = mstd_arr_front (roots);
-        size_t *roots_end = roots_begin + grid_size;
+        size_t *roots_end = roots_begin + mstd_arr_len (roots);
 
-        _Bool is_changed = 0;
-
-        do
+        _Bool is_changed = 1;
+        while (roots_begin < roots_end && is_changed)
             {
                 is_changed = 0;
 
@@ -213,26 +297,157 @@ restore_input (Input in)
 
                 for (size_t *i = roots_begin; i < roots_end; ++i)
                     {
-                        is_changed |= restore_cell (*roots_begin, in);
+                        is_changed |= restore_cell (*i, in, 1);
+                    }
+                for (size_t *i = roots_begin; i < roots_end; ++i)
+                    {
+                        is_changed |= restore_cell (*i, in, 0);
                     }
             }
-        while (roots_begin < roots_end && is_changed);
     }
 }
 
-long
-estimate_input (Input in)
+void
+populate_grid (Input in, mstd_arr (size_t) stack)
 {
-    long estimate = 0;
+    const size_t grid_size = in.grid_height * in.grid_width;
+    for (size_t stack_idx = 0; stack_idx < grid_size; ++stack_idx)
+        {
+            size_t grid_idx = stack[stack_idx];
+            if (!is_damaged (grid_idx, in.grid))
+                {
+                    continue;
+                }
+            direction_holder_t available_connections = 0x0;
+            size_t prev_grid_idx
+                = stack[(grid_size + stack_idx - 1) % grid_size];
+            size_t next_grid_idx = stack[(stack_idx + 1) % grid_size];
+            for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+                {
+                    if (!is_in_bounds (grid_idx, d, in))
+                        {
+                            continue;
+                        }
+                    if ((next_grid_idx
+                         == get_idx_in_direction (grid_idx, d, in))
+                        || (prev_grid_idx
+                            == get_idx_in_direction (grid_idx, d, in)))
+                        {
+                            available_connections |= 0x1 << d;
+                        }
+                }
+            for (size_t tile_idx = 0; tile_idx < ARR_LEN (TILES); ++tile_idx)
+                {
+                    const Tile tile = TILES[tile_idx];
+                    if (tile == TILE_DAMAGED || tile == TILE_OBSTRUCTION)
+                        {
+                            continue;
+                        }
+                    if (available_connections == TILE_CONNECTIONS[tile])
+                        {
+                            in.grid[grid_idx] = tile;
+                        }
+                }
+            CHECK_EQ (0, is_damaged (grid_idx, in.grid));
+        }
+}
+
+_Bool
+dfs (size_t idx, Input in, mstd_arr (_Bool) visited, mstd_arr (size_t) stack)
+{
+    if (visited[idx])
+        {
+            // Found max cycle
+            if (idx == DFS_START_TILE_IDX)
+                {
+                    size_t obstruction_count = 0;
+                    size_t grid_size = mstd_arr_len (in.grid);
+                    for (size_t i = 0; i < grid_size; ++i)
+                        {
+                            if (in.grid[i] == TILE_OBSTRUCTION)
+                                {
+                                    ++obstruction_count;
+                                }
+                        }
+                    size_t max_loop_len = grid_size - obstruction_count;
+                    if (mstd_arr_len (stack) == max_loop_len)
+                        {
+                            populate_grid (in, stack);
+                            return 1;
+                        }
+                }
+            return 0;
+        }
+    visited[idx] = 1;
+    mstd_arr_push (stack, idx);
+    direction_holder_t available_connections
+        = get_available_connections (idx, in, 1);
+    for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+        {
+            if (available_connections & (0x1 << d))
+                {
+                    CHECK_EQ (1, is_in_bounds (idx, d, in));
+                    _Bool res = dfs (get_idx_in_direction (idx, d, in), in,
+                                     visited, stack);
+                    if (res)
+                        {
+                            return 1;
+                        }
+                }
+        }
+    CHECK_EQ (*mstd_arr_back (stack), idx);
+    mstd_arr_pop (stack);
+    visited[idx] = 0;
+
+    return 0;
+}
+
+void
+complete_input (Input in)
+{
+    // Basically dfs to find the longest route;
+    mstd_arr (_Bool) visited = NULL;
+    MSTD_MACRO_SCOPE (visited = mstd_arr_new (_Bool, stdlib_alloc ()),
+                      mstd_arr_delete (visited))
+    {
+        CHECK_NONNULL (visited);
+        const size_t grid_size = in.grid_height * in.grid_width;
+        visited = mstd_arr_fit (visited, grid_size);
+        CHECK_NONNULL (visited);
+
+        for (size_t i = 0; i < grid_size; ++i)
+            {
+                mstd_arr_push (visited, 0);
+            }
+
+        mstd_arr (size_t) stack = NULL;
+        MSTD_MACRO_SCOPE (stack = mstd_arr_new (size_t, stdlib_alloc ()),
+                          mstd_arr_delete (stack))
+        {
+            CHECK_NONNULL (stack);
+            stack = mstd_arr_fit (stack, grid_size);
+            CHECK_NONNULL (stack);
+            dump_input(in);
+            _Bool res = dfs (DFS_START_TILE_IDX, in, visited, stack);
+            dump_input(in);
+            CHECK_EQ (1, res);
+        }
+    }
+}
+
+long long
+estimate_cost (Input in)
+{
+    long long estimate = 0;
 
     for (size_t i = 0; i < in.grid_height * in.grid_width; ++i)
         {
             Tile tile = in.grid[i];
-            long base_cost = TILE_COSTS[tile];
+            long long base_cost = TILE_COSTS[tile];
 
-            long pos_factor = 1;
-            pos_factor += 1 * i / in.grid_width;
-            pos_factor += 1000 * i % in.grid_width;
+            long long pos_factor = 1;
+            pos_factor += 1 * (i / in.grid_width);
+            pos_factor += 1000 * (i % in.grid_width);
 
             estimate += base_cost * pos_factor;
         }
@@ -240,30 +455,40 @@ estimate_input (Input in)
     return estimate;
 }
 
-long
+long long
 part_1 (mstd_view *lbuf, size_t lcount)
 {
     Input in = parse_input (lbuf, lcount);
 
-    restore_input (in);
+    deduce_input (in);
 
-    long estimate = estimate_input (in);
+    long long estimate = estimate_cost (in);
 
     mstd_arr_delete (in.grid);
 
     return estimate;
 }
 
-int
-part_2 (void)
+long long
+part_2 (mstd_view *lbuf, size_t lcount)
 {
-    return 0;
+    Input in = parse_input (lbuf, lcount);
+
+    deduce_input (in);
+
+    complete_input (in);
+
+    long long estimate = estimate_cost (in);
+
+    mstd_arr_delete (in.grid);
+
+    return estimate;
 }
 
 static void
 test_part_1 (const char fname_in[], const char fname_out[])
 {
-    long actual;
+    long long actual;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -293,11 +518,30 @@ test_part_1 (const char fname_in[], const char fname_out[])
 static void
 test_part_2 (const char fname_in[], const char fname_out[])
 {
-    MSTD_MACRO_UNUSED_VAR (fname_in);
-    MSTD_MACRO_UNUSED_VAR (fname_out);
-    int actual = part_2 ();
 
-    int expected = 0;
+    long long actual;
+    mstd_arr (char) chbuf = NULL;
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
+        mstd_arr (mstd_view) lbuf = NULL;
+        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
+                          mstd_arr_delete (lbuf))
+        {
+            CHECK_NONNULL (lbuf);
+            actual = part_2 (lbuf, mstd_arr_len (lbuf));
+        }
+    }
+
+    int expected;
+    mstd_arr (int) expected_buf = NULL;
+    MSTD_MACRO_SCOPE (expected_buf = read_int_buffer (fname_out),
+                      mstd_arr_delete (expected_buf))
+    {
+        MSTD_TEST_ASSERT_EQ (1, mstd_arr_len (expected_buf));
+        expected = expected_buf[0];
+    }
 
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
@@ -392,9 +636,92 @@ MSTD_TEST (part_2_input_1)
     test_part_2 (fname_in, fname_out);
 }
 
+MSTD_TEST (part_2_input_2)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in2.txt";
+    const char fname_out[] = "9/test/part_2/out2.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_3)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in3.txt";
+    const char fname_out[] = "9/test/part_2/out3.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_4)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in4.txt";
+    const char fname_out[] = "9/test/part_2/out4.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_5)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in5.txt";
+    const char fname_out[] = "9/test/part_2/out5.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_6)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in6.txt";
+    const char fname_out[] = "9/test/part_2/out6.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_7)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in7.txt";
+    const char fname_out[] = "9/test/part_2/out7.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_8)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in8.txt";
+    const char fname_out[] = "9/test/part_2/out8.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
+MSTD_TEST (part_2_input_9)
+{
+    MSTD_MACRO_UNUSED_VAR (env);
+
+    const char fname_in[] = "9/test/part_2/in9.txt";
+    const char fname_out[] = "9/test/part_2/out9.txt";
+
+    test_part_2 (fname_in, fname_out);
+}
+
 MSTD_TEST_SUITE (tests, part_1_input_1, part_1_input_2, part_1_input_3,
                  part_1_input_4, part_1_input_5, part_1_input_6,
-                 part_1_input_7, part_1_input_8, part_2_input_1);
+                 part_1_input_7, part_1_input_8, part_2_input_1,
+                 part_2_input_2, part_2_input_3, part_2_input_4,
+                 part_2_input_5, part_2_input_6, part_2_input_7,
+                 part_2_input_8, part_2_input_9);
 
 int
 main ()
@@ -408,7 +735,7 @@ main ()
 
     const char fname_in[] = "9/input/in.txt";
 
-    long res_part_1;
+    long long res_part_1;
     mstd_arr (char) chbuf = NULL;
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
@@ -425,15 +752,28 @@ main ()
         }
     }
 
-    // CHECK_EQ (FIXME:, res_part_1);
+    CHECK_EQ (7917554176, res_part_1);
 
-    printf ("%ld\n", res_part_1);
+    printf ("%lld\n", res_part_1);
 
-    int res_part_2;
+    long long res_part_2;
+    chbuf = NULL;
+    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                      mstd_arr_delete (chbuf))
+    {
+        CHECK_NONNULL (chbuf);
 
-    res_part_2 = part_2 ();
+        mstd_arr (mstd_view) lbuf = NULL;
+        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
+                          mstd_arr_delete (lbuf))
+        {
+            CHECK_NONNULL (lbuf);
 
-    // CHECK_EQ (FIXME:, res_part_1);
+            res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
+        }
+    }
 
-    printf ("%d\n", res_part_2);
+    // CHECK_EQ (FIXME:, res_part_2);
+
+    printf ("%lld\n", res_part_2);
 }
