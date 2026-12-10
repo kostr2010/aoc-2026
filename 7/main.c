@@ -686,8 +686,9 @@ MSTD_TEST_SUITE (tests, part_1_input_1);
 int
 main ()
 {
+    SimpleEnv env = { 0 };
     if (0
-        != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE,
+        != mstd_test_suite_run (tests, &env, MSTD_TEST_PARAMS_NONE,
                                 simple_pretest, simple_posttest))
         {
             return EXIT_FAILURE;
@@ -717,23 +718,27 @@ main ()
     CHECK_EQ (19379, res_part_1.x);
     CHECK_EQ (10762, res_part_1.y);
 
-    Coordinates res_part_2;
-    chbuf = NULL;
-    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
-                      mstd_arr_delete (chbuf))
-    {
-        CHECK_NONNULL (chbuf);
-        mstd_arr (mstd_view) lbuf = NULL;
-        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
-                          mstd_arr_delete (lbuf))
-        {
-            CHECK_NONNULL (lbuf);
-            res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
-        }
-    }
+    printf ("#================================#\n");
+    printf ("# DAY 7 PART 2 **IS NOT SOLVED** #\n");
+    printf ("#================================#\n");
+    MSTD_MACRO_UNUSED_VAR (part_2);
 
-    printf ("%d,%d\n", res_part_2.x, res_part_2.y);
-
+    // Coordinates res_part_2;
+    // chbuf = NULL;
+    // MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+    //                   mstd_arr_delete (chbuf))
+    // {
+    //     CHECK_NONNULL (chbuf);
+    //     mstd_arr (mstd_view) lbuf = NULL;
+    //     MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len
+    //     (chbuf)),
+    //                       mstd_arr_delete (lbuf))
+    //     {
+    //         CHECK_NONNULL (lbuf);
+    //         res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
+    //     }
+    // }
+    // printf ("%d,%d\n", res_part_2.x, res_part_2.y);
     // CHECK_EQ (FIXME:, res_part_2.x);
     // CHECK_EQ (FIXME:, res_part_2.y);
 }

@@ -644,8 +644,9 @@ MSTD_TEST_SUITE (tests, part_1_input_1, part_2_input_1);
 int
 main ()
 {
+    SimpleEnv env = { 0 };
     if (0
-        != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE,
+        != mstd_test_suite_run (tests, &env, MSTD_TEST_PARAMS_NONE,
                                 simple_pretest, simple_posttest))
         {
             return EXIT_FAILURE;

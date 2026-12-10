@@ -84,8 +84,9 @@ MSTD_TEST_SUITE (tests, part_1_input_1, part_2_input_1);
 int
 main ()
 {
+    SimpleEnv env = { 0 };
     if (0
-        != mstd_test_suite_run (tests, NULL, MSTD_TEST_PARAMS_NONE,
+        != mstd_test_suite_run (tests, &env, MSTD_TEST_PARAMS_NONE,
                                 simple_pretest, simple_posttest))
         {
             return EXIT_FAILURE;
@@ -96,14 +97,14 @@ main ()
     MSTD_MACRO_UNUSED_VAR (fname_in);
 
     int res_part_1;
-    int res_part_2;
-
     res_part_1 = part_1 ();
-    res_part_2 = part_2 ();
 
     // CHECK_EQ (FIXME:, res_part_1);
-    // CHECK_EQ (FIXME:, res_part_2);
-
     printf ("%d\n", res_part_1);
+
+    int res_part_2;
+    res_part_2 = part_2 ();
+
+    // CHECK_EQ (FIXME:, res_part_2);
     printf ("%d\n", res_part_2);
 }

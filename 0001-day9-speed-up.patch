@@ -1,0 +1,158 @@
+From 437a2f84e89d342b68623adb58c5d4313ee825be Mon Sep 17 00:00:00 2001
+From: Nazarov Konstantin <kostr2010@gmail.com>
+Date: Thu, 10 Dec 2026 11:41:43 +0300
+Subject: [PATCH] day9 speed-up ?
+
+---
+ 9/main.c | 90 +++++++++++++++++++++++++++++++++++++++++++++++++-------
+ 1 file changed, 79 insertions(+), 11 deletions(-)
+
+diff --git a/9/main.c b/9/main.c
+index be97941..52ba382 100644
+--- a/9/main.c
++++ b/9/main.c
+@@ -352,8 +352,44 @@ populate_grid (Input in, mstd_arr (size_t) stack)
+         }
+ }
+ 
++size_t
++advance_wire (size_t prev, size_t cur, Input in)
++{
++    size_t wire_end = cur;
++    if (!is_damaged (cur, in.grid))
++        {
++            direction_holder_t available_connections
++                = get_available_connections (cur, in, 1);
++            // printf ("cur=%zu, prev=%zu\n", cur, prev);
++            for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
++                {
++                    if (!(available_connections & (0x1 << d)))
++                        {
++                            continue;
++                        }
++                    // printf ("direction: %d\n", d);
++                    CHECK_EQ (1, is_in_bounds (cur, d, in));
++                    size_t neighbour_idx = get_idx_in_direction (cur, d, in);
++                    // printf ("neighbour=%zu\n", neighbour_idx);
++                    if (prev == neighbour_idx)
++                        {
++                            continue;
++                        }
++                    // printf ("Change wire_end: cur=%zu, neighbour=%zu\n",
++                    // cur, neighbour_idx);
++                    // Must be only 1 valid way in a wire
++                    CHECK_EQ (wire_end, cur);
++                    wire_end = neighbour_idx;
++                    // Do not break here to conduct check above
++                }
++            CHECK_NEQ (wire_end, cur);
++        }
++    return wire_end;
++}
++
+ _Bool
+-dfs (size_t idx, Input in, mstd_arr (_Bool) visited, mstd_arr (size_t) stack)
++dfs (size_t prev, size_t idx, Input in, mstd_arr (_Bool) visited,
++     mstd_arr (size_t) stack)
+ {
+     if (visited[idx])
+         {
+@@ -378,23 +414,48 @@ dfs (size_t idx, Input in, mstd_arr (_Bool) visited, mstd_arr (size_t) stack)
+                 }
+             return 0;
+         }
++
+     visited[idx] = 1;
+     mstd_arr_push (stack, idx);
++
++    size_t wire_cur = idx;
++    size_t wire_prev = prev;
++    size_t advance = advance_wire (wire_prev, wire_cur, in);
++    while (!visited[advance] && advance != wire_cur)
++        {
++            visited[advance] = 1;
++            mstd_arr_push (stack, advance);
++
++            wire_prev = wire_cur;
++            wire_cur = advance;
++
++            advance = advance_wire (wire_prev, wire_cur, in);
++        }
++
+     direction_holder_t available_connections
+-        = get_available_connections (idx, in, 1);
++        = get_available_connections (wire_cur, in, 1);
+     for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+         {
+             if (available_connections & (0x1 << d))
+                 {
+-                    CHECK_EQ (1, is_in_bounds (idx, d, in));
+-                    _Bool res = dfs (get_idx_in_direction (idx, d, in), in,
+-                                     visited, stack);
++                    CHECK_EQ (1, is_in_bounds (wire_cur, d, in));
++                    size_t neighbour_idx
++                        = get_idx_in_direction (wire_cur, d, in);
++                    _Bool res
++                        = dfs (wire_cur, neighbour_idx, in, visited, stack);
+                     if (res)
+                         {
+                             return 1;
+                         }
+                 }
+         }
++
++    CHECK_EQ (*mstd_arr_back (stack), wire_cur);
++    while (*mstd_arr_back (stack) != idx)
++        {
++            visited[*mstd_arr_back (stack)] = 0;
++            mstd_arr_pop (stack);
++        }
+     CHECK_EQ (*mstd_arr_back (stack), idx);
+     mstd_arr_pop (stack);
+     visited[idx] = 0;
+@@ -427,9 +488,16 @@ complete_input (Input in)
+             CHECK_NONNULL (stack);
+             stack = mstd_arr_fit (stack, grid_size);
+             CHECK_NONNULL (stack);
+-            dump_input(in);
+-            _Bool res = dfs (DFS_START_TILE_IDX, in, visited, stack);
+-            dump_input(in);
++            // Initialize synthetic previous step
++            // Assert that prev is valid
++            CHECK_EQ (1, is_in_bounds (DFS_START_TILE_IDX, BELOW, in));
++            size_t prev_grid_idx
++                = get_idx_in_direction (DFS_START_TILE_IDX, BELOW, in);
++            CHECK_NEQ (
++                0, (0x1 << ABOVE)
++                       & (get_available_connections (prev_grid_idx, in, 1)));
++            _Bool res
++                = dfs (prev_grid_idx, DFS_START_TILE_IDX, in, visited, stack);
+             CHECK_EQ (1, res);
+         }
+     }
+@@ -756,7 +824,7 @@ main ()
+ 
+     printf ("%lld\n", res_part_1);
+ 
+-    long long res_part_2;
++    // long long res_part_2;
+     chbuf = NULL;
+     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+                       mstd_arr_delete (chbuf))
+@@ -769,11 +837,11 @@ main ()
+         {
+             CHECK_NONNULL (lbuf);
+ 
+-            res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
++            // res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
+         }
+     }
+ 
+     // CHECK_EQ (FIXME:, res_part_2);
+ 
+-    printf ("%lld\n", res_part_2);
++    // printf ("%lld\n", res_part_2);
+ }
+-- 
+2.34.1
+
