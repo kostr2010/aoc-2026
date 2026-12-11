@@ -363,11 +363,126 @@ populate_grid (Input in, mstd_arr (size_t) stack)
         }
 }
 
-_Bool
-dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
-     mstd_arr (_Bool) visited, mstd_arr (size_t) wires,
-     mstd_arr (size_t) stack)
+size_t
+calculate_degree (size_t start_idx, size_t idx, Input in,
+                  mstd_arr (_Bool) visited)
 {
+    if (visited[idx])
+        {
+            return 0;
+        }
+    size_t i = 0;
+    connection_holder_t available_connections
+        = get_available_connections (idx, in, 1);
+
+    for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+        {
+            if (0 == (available_connections & (0x1 << d)))
+                {
+                    continue;
+                }
+            CHECK_EQ (1, is_in_bounds (idx, d, in));
+            size_t neighbour_idx = get_idx_in_direction (idx, d, in);
+            if ((visited[neighbour_idx] == 1) && (neighbour_idx != start_idx))
+                {
+                    continue;
+                }
+            ++i;
+        }
+
+    return i;
+}
+
+size_t dfs_counter = 0;
+
+// often called, need to remove allocations
+_Bool
+can_reach_idx (size_t from, size_t to, Input in, mstd_arr (_Bool) visited,
+               mstd_arr (size_t) wires)
+{
+    mstd_arr (size_t) visit_stack = NULL;
+
+    _Bool found = 0;
+
+    MSTD_MACRO_SCOPE (visit_stack = mstd_arr_new (size_t, stdlib_alloc ()),
+                      mstd_arr_delete (visit_stack))
+    {
+        CHECK_NEQ (NULL, visit_stack);
+        visit_stack = mstd_arr_fit (visit_stack, mstd_arr_len (in.grid));
+        CHECK_NEQ (NULL, visit_stack);
+
+        mstd_arr (_Bool) visited_now = NULL;
+        MSTD_MACRO_SCOPE (visited_now = mstd_arr_new (_Bool, stdlib_alloc ()),
+                          mstd_arr_delete (visited_now))
+        {
+            CHECK_NEQ (NULL, visited_now);
+            visited_now = mstd_arr_fit (visited_now, mstd_arr_len (visited));
+            CHECK_NEQ (NULL, visited_now);
+
+            for (size_t i = 0; i < mstd_arr_len (visited); ++i)
+                {
+                    mstd_arr_push (visited_now, 0);
+                }
+
+            mstd_arr_push (visit_stack, from);
+
+            while (0 != mstd_arr_len (visit_stack))
+                {
+                    size_t top = *(mstd_arr_back (visit_stack));
+                    mstd_arr_pop (visit_stack);
+
+                    if (top == to)
+                        {
+                            // printf ("Start %zu can be visited from the
+                            // %zu\n", to, from);
+                            found = 1;
+                            break;
+                        }
+
+                    if (visited_now[top] || visited[top])
+                        {
+                            continue;
+                        }
+
+                    visited_now[top] = 1;
+
+                    connection_holder_t available_connections
+                        = get_available_connections (top, in, 1);
+
+                    for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST;
+                         ++d)
+                        {
+                            if (0 == (available_connections & (0x1 << d)))
+                                {
+                                    continue;
+                                }
+                            CHECK_EQ (1, is_in_bounds (top, d, in));
+                            size_t neighbour_idx
+                                = get_idx_in_direction (top, d, in);
+                            size_t wire_end = wires[top];
+                            if (wire_end != SIZE_MAX
+                                && !is_damaged_or_obstruction (neighbour_idx,
+                                                               in.grid))
+                                {
+                                    mstd_arr_push (visit_stack, wire_end);
+                                    continue;
+                                }
+                            mstd_arr_push (visit_stack, neighbour_idx);
+                        }
+                }
+        }
+    }
+
+    return found;
+}
+
+_Bool
+find_max_cycle_dfs (size_t start_idx, size_t target_loop_len, size_t idx,
+                    Input in, mstd_arr (_Bool) visited,
+                    mstd_arr (size_t) wires, mstd_arr (size_t) stack)
+{
+    ++dfs_counter;
+    // printf ("DFS: %zu\n", idx);
     if (visited[idx])
         {
             // Found max cycle
@@ -383,6 +498,7 @@ dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
         }
     visited[idx] = 1;
     mstd_arr_push (stack, idx);
+    // printf ("DFS: push %zu\n", idx);
 
     // shortcut through wire
     _Bool is_wire = !is_damaged_or_obstruction (idx, in.grid);
@@ -395,6 +511,7 @@ dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
                     idx = wire_end;
                     visited[idx] = 1;
                     mstd_arr_push (stack, idx);
+                    // printf ("DFS: wire push %zu\n", idx);
                 }
         }
     // assert that no obstructions are in stack
@@ -473,6 +590,7 @@ dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
                 }
         }
 
+    connection_holder_t single_degree_neighbour_mask = 0x0;
     for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
         {
             if (0 == (available_connections & (0x1 << d)))
@@ -481,11 +599,57 @@ dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
                 }
             CHECK_EQ (1, is_in_bounds (idx, d, in));
             size_t neighbour = neighbours[d];
-            _Bool res = dfs (start_idx, target_loop_len, neighbour, in,
-                             visited, wires, stack);
-            if (res)
+            if (1 == calculate_degree (start_idx, neighbour, in, visited))
                 {
-                    return 1;
+                    // if multiple 1 degree neighbours, we have made wrong step
+                    if (single_degree_neighbour_mask != 0x0)
+                        {
+                            available_connections = 0x0;
+                        }
+                    single_degree_neighbour_mask = 0x1 << d;
+                }
+        }
+    if (single_degree_neighbour_mask != 0x0)
+        {
+            available_connections &= single_degree_neighbour_mask;
+        }
+
+    _Bool is_blocking = 0;
+    for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+        {
+            if (0 == (available_connections & (0x1 << d)))
+                {
+                    continue;
+                }
+            CHECK_EQ (1, is_in_bounds (idx, d, in));
+            size_t neighbour = neighbours[d];
+            if (!visited[neighbour]
+                && !can_reach_idx (neighbour, start_idx, in, visited, wires))
+                {
+                    // printf ("Move to the %zu leaves %zu isolated!\n", idx,
+                    //         neighbour);
+                    is_blocking = 1;
+                    break;
+                }
+        }
+
+    if (!is_blocking)
+        {
+            for (Direction d = DIRECTION_FIRST; d <= DIRECTION_LAST; ++d)
+                {
+                    if (0 == (available_connections & (0x1 << d)))
+                        {
+                            continue;
+                        }
+                    CHECK_EQ (1, is_in_bounds (idx, d, in));
+                    size_t neighbour = neighbours[d];
+                    _Bool res = find_max_cycle_dfs (start_idx, target_loop_len,
+                                                    neighbour, in, visited,
+                                                    wires, stack);
+                    if (res)
+                        {
+                            return 1;
+                        }
                 }
         }
 
@@ -495,6 +659,7 @@ dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
             CHECK_NEQ (SIZE_MAX, wire_start);
             if (wire_start != idx)
                 {
+                    // printf ("DFS: wire pop %zu\n", idx);
                     CHECK_EQ (*mstd_arr_back (stack), idx);
                     mstd_arr_pop (stack);
                     visited[idx] = 0;
@@ -502,6 +667,7 @@ dfs (size_t start_idx, size_t target_loop_len, size_t idx, Input in,
                 }
         }
 
+    // printf ("DFS: pop %zu\n", idx);
     CHECK_EQ (*mstd_arr_back (stack), idx);
     mstd_arr_pop (stack);
     visited[idx] = 0;
@@ -523,12 +689,17 @@ trace_wires_dfs (size_t idx, size_t cur_wire_start, Input in,
     // advance_wire
     if (is_wire)
         {
+            CHECK_NEQ (SIZE_MAX, idx);
             CHECK_EQ (SIZE_MAX, wires[idx]);
             if (cur_wire_start == SIZE_MAX)
                 {
                     cur_wire_start = idx;
                 }
-            wires[wires[cur_wire_start]] = SIZE_MAX;
+            size_t cur_wire_end = wires[cur_wire_start];
+            if (cur_wire_end != SIZE_MAX)
+                {
+                    wires[cur_wire_end] = SIZE_MAX;
+                }
             wires[cur_wire_start] = idx;
             wires[idx] = cur_wire_start;
         }
@@ -676,8 +847,13 @@ complete_input (Input in)
                 CHECK_NONNULL (stack);
                 stack = mstd_arr_fit (stack, grid_size);
                 CHECK_NONNULL (stack);
-                _Bool res = dfs (start_idx, target_loop_len, start_idx, in,
-                                 visited, wires, stack);
+                // dump_input (in);
+                dfs_counter = 0;
+                _Bool res = find_max_cycle_dfs (start_idx, target_loop_len,
+                                                start_idx, in, visited, wires,
+                                                stack);
+                // dump_input (in);
+                printf ("DFS counter: %zu\n", dfs_counter);
                 CHECK_EQ (1, res);
             }
         }
