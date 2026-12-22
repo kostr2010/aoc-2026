@@ -176,7 +176,7 @@ test_part_2 (const char fname_in[], const char fname_out[])
     MSTD_TEST_ASSERT_EQ (actual, expected);
 }
 
-MSTD_TEST (part_1_input_1)
+MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -186,7 +186,7 @@ MSTD_TEST (part_1_input_1)
     test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_1_input_2)
+MSTD_TEST (part_1_input_2, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -196,7 +196,7 @@ MSTD_TEST (part_1_input_2)
     test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_1_input_3)
+MSTD_TEST (part_1_input_3, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -206,7 +206,7 @@ MSTD_TEST (part_1_input_3)
     test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_1_input_4)
+MSTD_TEST (part_1_input_4, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -216,7 +216,7 @@ MSTD_TEST (part_1_input_4)
     test_part_1 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_2_input_1)
+MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -226,7 +226,7 @@ MSTD_TEST (part_2_input_1)
     test_part_2 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_2_input_2)
+MSTD_TEST (part_2_input_2, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -236,7 +236,7 @@ MSTD_TEST (part_2_input_2)
     test_part_2 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_2_input_3)
+MSTD_TEST (part_2_input_3, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -246,7 +246,7 @@ MSTD_TEST (part_2_input_3)
     test_part_2 (fname_in, fname_out);
 }
 
-MSTD_TEST (part_2_input_4)
+MSTD_TEST (part_2_input_4, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
@@ -256,17 +256,16 @@ MSTD_TEST (part_2_input_4)
     test_part_2 (fname_in, fname_out);
 }
 
-MSTD_TEST_SUITE (tests, part_1_input_1, part_1_input_2, part_1_input_3,
-                 part_1_input_4, part_2_input_1, part_2_input_2,
-                 part_2_input_3, part_2_input_4);
+MSTD_TEST_SUITE (day2, simple_presuite, simple_postsuite, part_1_input_1,
+                 part_1_input_2, part_1_input_3, part_1_input_4,
+                 part_2_input_1, part_2_input_2, part_2_input_3,
+                 part_2_input_4);
 
 int
 main ()
 {
     SimpleEnv env = { 0 };
-    if (0
-        != mstd_test_suite_run (tests, &env, MSTD_TEST_PARAMS_NONE,
-                                simple_pretest, simple_posttest))
+    if (0 != mstd_test_suite_run (day2, &env, MSTD_TEST_PARAMS_NONE))
         {
             return EXIT_FAILURE;
         }
