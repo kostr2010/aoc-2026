@@ -3,7 +3,7 @@
 
 #include "mstd/include/mstd_alloc.h"
 
-mstd_alloc stdlib_alloc (void);
+mstd_alloc default_alloc (void);
 
 #endif // AOC_2026_UTIL_CUSTOM_ALLOCATORS_H
 
@@ -14,7 +14,8 @@ mstd_alloc stdlib_alloc (void);
 #include "mstd/include/mstd_macro.h"
 
 void *
-stdlib_alloc_alloc (void *_Nullable resource, size_t align, size_t bytes_count)
+default_alloc_alloc (void *_Nullable resource, size_t align,
+                     size_t bytes_count)
 {
     MSTD_MACRO_UNUSED_VAR (resource);
     MSTD_MACRO_UNUSED_VAR (align);
@@ -22,8 +23,8 @@ stdlib_alloc_alloc (void *_Nullable resource, size_t align, size_t bytes_count)
 }
 
 void
-stdlib_alloc_free (void *_Nullable ptr, void *_Nullable resource,
-                   size_t bytes_count_old)
+default_alloc_free (void *_Nullable ptr, void *_Nullable resource,
+                    size_t bytes_count_old)
 {
     MSTD_MACRO_UNUSED_VAR (resource);
     MSTD_MACRO_UNUSED_VAR (bytes_count_old);
@@ -31,8 +32,8 @@ stdlib_alloc_free (void *_Nullable ptr, void *_Nullable resource,
 }
 
 void *
-stdlib_alloc_realloc (void *_Nullable ptr, void *_Nullable resource,
-                      size_t bytes_count_old, size_t bytes_count_new)
+default_alloc_realloc (void *_Nullable ptr, void *_Nullable resource,
+                       size_t bytes_count_old, size_t bytes_count_new)
 {
 
     MSTD_MACRO_UNUSED_VAR (resource);
@@ -41,13 +42,13 @@ stdlib_alloc_realloc (void *_Nullable ptr, void *_Nullable resource,
 }
 
 mstd_alloc
-stdlib_alloc (void)
+default_alloc (void)
 {
     return (mstd_alloc){
         .resource = NULL,
-        .alloc = stdlib_alloc_alloc,
-        .free = stdlib_alloc_free,
-        .realloc = stdlib_alloc_realloc,
+        .alloc = default_alloc_alloc,
+        .free = default_alloc_free,
+        .realloc = default_alloc_realloc,
     };
 }
 

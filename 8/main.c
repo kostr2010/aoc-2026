@@ -174,7 +174,7 @@ seq (mstd_view seed, uint64_t num)
 
 mstd_arr (char) solve (Input in)
 {
-    mstd_arr (char) res = mstd_arr_new (char, stdlib_alloc ());
+    mstd_arr (char) res = mstd_arr_new (char, default_alloc ());
     CHECK_NONNULL (res);
     res = mstd_arr_fit (res, in.pass_len);
     CHECK_NONNULL (res);

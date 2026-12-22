@@ -254,7 +254,7 @@ mstd_arr (Cmd) parse_buttons (const char *chbuf, size_t count)
         {
             --end;
         }
-    mstd_arr (Cmd) buttons = mstd_arr_new (Cmd, stdlib_alloc ());
+    mstd_arr (Cmd) buttons = mstd_arr_new (Cmd, default_alloc ());
     CHECK_NONNULL (buttons);
     const char *i = chbuf;
     while (i < end)
@@ -282,12 +282,12 @@ solution (const char *chbuf, size_t count, size_t max_steps)
     // poor-man's tree impl
     // sorted arrays of results for each step
     mstd_arr (mstd_arr (int)) results
-        = mstd_arr_new (mstd_arr (int), stdlib_alloc ());
+        = mstd_arr_new (mstd_arr (int), default_alloc ());
 
     // Init the first step
     results = mstd_arr_fit (results, 1);
     CHECK_NONNULL (results);
-    mstd_arr_push (results, mstd_arr_new (int, stdlib_alloc ()));
+    mstd_arr_push (results, mstd_arr_new (int, default_alloc ()));
     CHECK_NONNULL (results[0]);
     results[0] = mstd_arr_fit (results[0], 1);
     mstd_arr_push (results[0], 0);
@@ -303,7 +303,7 @@ solution (const char *chbuf, size_t count, size_t max_steps)
              ++button_press)
             {
                 mstd_arr (int) results_cur
-                    = mstd_arr_new (int, stdlib_alloc ());
+                    = mstd_arr_new (int, default_alloc ());
                 CHECK_NONNULL (results_cur);
                 mstd_arr (int) results_prev = results[button_press - 1];
                 CHECK_NONNULL (results_prev);

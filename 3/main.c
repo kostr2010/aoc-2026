@@ -99,7 +99,7 @@ mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
     verify_map_shape (lines, count);
 
     mstd_arr (mstd_arr (size_t)) forest
-        = mstd_arr_new (mstd_arr (size_t), stdlib_alloc ());
+        = mstd_arr_new (mstd_arr (size_t), default_alloc ());
 
     CHECK_NONNULL (forest);
     forest = mstd_arr_fit (forest, count);
@@ -110,7 +110,7 @@ mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
             const mstd_view line = lines[row];
             const size_t line_len = mstd_view_len (line);
 
-            mstd_arr (size_t) trees = mstd_arr_new (size_t, stdlib_alloc ());
+            mstd_arr (size_t) trees = mstd_arr_new (size_t, default_alloc ());
             CHECK_NONNULL (trees);
             trees = mstd_arr_fit (trees, line_len);
             CHECK_NONNULL (trees);

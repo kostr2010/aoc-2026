@@ -214,7 +214,7 @@ dump_location (Location loc)
 
 mstd_arr (Location) parse_locations (mstd_view *lbuf, size_t lcount)
 {
-    mstd_arr (Location) locations = mstd_arr_new (Location, stdlib_alloc ());
+    mstd_arr (Location) locations = mstd_arr_new (Location, default_alloc ());
     CHECK_NONNULL (locations);
 
     for (size_t i = 0; i < lcount; ++i)
@@ -416,7 +416,7 @@ solve (Location *locations, size_t locations_count, Location *expr)
     Coordinates res = { 0 };
 
     mstd_arr (mstd_view) eval_stack = NULL;
-    MSTD_MACRO_SCOPE (eval_stack = mstd_arr_new (mstd_view, stdlib_alloc ()),
+    MSTD_MACRO_SCOPE (eval_stack = mstd_arr_new (mstd_view, default_alloc ()),
                       mstd_arr_delete (eval_stack))
     {
         CHECK_NONNULL (eval_stack);

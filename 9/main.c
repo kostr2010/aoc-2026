@@ -104,7 +104,7 @@ parse_input (mstd_view *lbuf, size_t lcount)
     size_t grid_width = mstd_view_len (lbuf[0]);
     CHECK_NEQ (0, grid_width);
 
-    mstd_arr (Tile) grid = mstd_arr_new (Tile, stdlib_alloc ());
+    mstd_arr (Tile) grid = mstd_arr_new (Tile, default_alloc ());
     CHECK_NONNULL (grid);
     grid = mstd_arr_fit (grid, grid_height * grid_width);
     CHECK_NONNULL (grid);
@@ -288,7 +288,7 @@ deduce_input (Input in)
 {
     mstd_arr (size_t) roots = NULL;
 
-    MSTD_MACRO_SCOPE (roots = mstd_arr_new (size_t, stdlib_alloc ()),
+    MSTD_MACRO_SCOPE (roots = mstd_arr_new (size_t, default_alloc ()),
                       mstd_arr_delete (roots))
     {
         CHECK_NONNULL (roots);
@@ -404,7 +404,7 @@ can_reach_idx (size_t from, size_t to, Input in, mstd_arr (_Bool) visited,
 
     _Bool found = 0;
 
-    MSTD_MACRO_SCOPE (visit_stack = mstd_arr_new (size_t, stdlib_alloc ()),
+    MSTD_MACRO_SCOPE (visit_stack = mstd_arr_new (size_t, default_alloc ()),
                       mstd_arr_delete (visit_stack))
     {
         CHECK_NEQ (NULL, visit_stack);
@@ -412,7 +412,7 @@ can_reach_idx (size_t from, size_t to, Input in, mstd_arr (_Bool) visited,
         CHECK_NEQ (NULL, visit_stack);
 
         mstd_arr (_Bool) visited_now = NULL;
-        MSTD_MACRO_SCOPE (visited_now = mstd_arr_new (_Bool, stdlib_alloc ()),
+        MSTD_MACRO_SCOPE (visited_now = mstd_arr_new (_Bool, default_alloc ()),
                           mstd_arr_delete (visited_now))
         {
             CHECK_NEQ (NULL, visited_now);
@@ -731,7 +731,7 @@ mstd_arr (size_t) trace_wires (Input in)
 {
     size_t grid_size = mstd_arr_len (in.grid);
 
-    mstd_arr (size_t) wires = mstd_arr_new (size_t, stdlib_alloc ());
+    mstd_arr (size_t) wires = mstd_arr_new (size_t, default_alloc ());
     CHECK_NONNULL (wires);
     wires = mstd_arr_fit (wires, grid_size);
     CHECK_NONNULL (wires);
@@ -754,7 +754,7 @@ mstd_arr (size_t) trace_wires (Input in)
     CHECK_NEQ (SIZE_MAX, start_idx);
 
     mstd_arr (_Bool) visited = NULL;
-    MSTD_MACRO_SCOPE (visited = mstd_arr_new (_Bool, stdlib_alloc ()),
+    MSTD_MACRO_SCOPE (visited = mstd_arr_new (_Bool, default_alloc ()),
                       mstd_arr_delete (visited))
     {
         CHECK_NONNULL (visited);
@@ -828,7 +828,7 @@ complete_input (Input in)
 
         // Basically dfs to find the longest route;
         mstd_arr (_Bool) visited = NULL;
-        MSTD_MACRO_SCOPE (visited = mstd_arr_new (_Bool, stdlib_alloc ()),
+        MSTD_MACRO_SCOPE (visited = mstd_arr_new (_Bool, default_alloc ()),
                           mstd_arr_delete (visited))
         {
             CHECK_NONNULL (visited);
@@ -841,7 +841,7 @@ complete_input (Input in)
                 }
 
             mstd_arr (size_t) stack = NULL;
-            MSTD_MACRO_SCOPE (stack = mstd_arr_new (size_t, stdlib_alloc ()),
+            MSTD_MACRO_SCOPE (stack = mstd_arr_new (size_t, default_alloc ()),
                               mstd_arr_delete (stack))
             {
                 CHECK_NONNULL (stack);

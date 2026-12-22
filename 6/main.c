@@ -95,7 +95,7 @@ mstd_arr (GraphNode) parse_graph (const mstd_view *lines, size_t count)
     CHECK_NONNULL (lines);
     CHECK_NEQ (0, count);
 
-    mstd_arr (GraphNode) graph = mstd_arr_new (GraphNode, stdlib_alloc ());
+    mstd_arr (GraphNode) graph = mstd_arr_new (GraphNode, default_alloc ());
     CHECK_NONNULL (graph);
     graph = mstd_arr_fit (graph, count);
     CHECK_NONNULL (graph);
@@ -175,7 +175,7 @@ mstd_arr (size_t) dijkstra (GraphNode *source)
     GraphNode *g = (source - source->id);
     size_t graph_len = mstd_arr_len (g);
 
-    mstd_arr (size_t) dist = mstd_arr_new (size_t, stdlib_alloc ());
+    mstd_arr (size_t) dist = mstd_arr_new (size_t, default_alloc ());
     CHECK_NONNULL (dist);
     dist = mstd_arr_fit (dist, graph_len);
     CHECK_NONNULL (dist);
@@ -188,7 +188,7 @@ mstd_arr (size_t) dijkstra (GraphNode *source)
 
     int tag = source->id;
     mstd_arr (GraphNode *) q = NULL;
-    MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, stdlib_alloc ()),
+    MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, default_alloc ()),
                       mstd_arr_delete (q))
     {
         CHECK_NONNULL (q);
@@ -248,7 +248,7 @@ mstd_arr (size_t) bfs (GraphNode *source)
     GraphNode *g = (source - source->id);
     size_t graph_len = mstd_arr_len (g);
 
-    mstd_arr (size_t) dist = mstd_arr_new (size_t, stdlib_alloc ());
+    mstd_arr (size_t) dist = mstd_arr_new (size_t, default_alloc ());
     CHECK_NONNULL (dist);
     dist = mstd_arr_fit (dist, graph_len);
     CHECK_NONNULL (dist);
@@ -261,7 +261,7 @@ mstd_arr (size_t) bfs (GraphNode *source)
 
     int tag = source->id;
     mstd_arr (GraphNode *) q = NULL;
-    MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, stdlib_alloc ()),
+    MSTD_MACRO_SCOPE (q = mstd_arr_new (GraphNode *, default_alloc ()),
                       mstd_arr_delete (q))
     {
         CHECK_NONNULL (q);
@@ -312,7 +312,7 @@ mstd_arr (size_t) oppos_corner_dists (size_t *dists, size_t count, size_t h)
     CHECK_NEQ (0, count);
     CHECK_NEQ (0, h);
 
-    mstd_arr (size_t) oppos_dists = mstd_arr_new (size_t, stdlib_alloc ());
+    mstd_arr (size_t) oppos_dists = mstd_arr_new (size_t, default_alloc ());
     CHECK_NONNULL (oppos_dists);
     oppos_dists = mstd_arr_fit (oppos_dists, count);
     CHECK_NONNULL (oppos_dists);

@@ -40,7 +40,7 @@ mstd_arr (char) read_char_buffer (const char *fname)
         assert (fsize > 0);
         CHECK_NEQ (-1, fseek (ifile, 0L, SEEK_SET));
 
-        chbuf = mstd_arr_new (char, stdlib_alloc ());
+        chbuf = mstd_arr_new (char, default_alloc ());
         CHECK_NONNULL (chbuf);
         chbuf = mstd_arr_fit_exact (chbuf, fsize * sizeof (char));
         CHECK_NONNULL (chbuf);
@@ -66,7 +66,7 @@ mstd_arr (char) read_char_buffer_with_skip (const char *fname, char skip)
     {
         CHECK_NONNULL (chbuf);
 
-        skipbuf = mstd_arr_new (char, stdlib_alloc ());
+        skipbuf = mstd_arr_new (char, default_alloc ());
         CHECK_NONNULL (skipbuf);
         skipbuf = mstd_arr_fit (skipbuf, mstd_arr_len (chbuf));
         CHECK_NONNULL (skipbuf);
@@ -96,7 +96,7 @@ mstd_arr (int) read_int_buffer (const char *fname)
     {
         CHECK_NONNULL (chbuf);
 
-        ibuf = mstd_arr_new (int, stdlib_alloc ());
+        ibuf = mstd_arr_new (int, default_alloc ());
         CHECK_NONNULL (ibuf);
 
         const char *ptr = chbuf;
@@ -178,7 +178,7 @@ parse_int (const char *start, const char *end, size_t *count)
 
 mstd_arr (mstd_view) to_lines_buffer (const char *chbuf, size_t count)
 {
-    mstd_arr (mstd_view) lbuf = mstd_arr_new (mstd_view, stdlib_alloc ());
+    mstd_arr (mstd_view) lbuf = mstd_arr_new (mstd_view, default_alloc ());
     CHECK_NONNULL (chbuf);
 
     mstd_view chview = mstd_view_new (char, chbuf, count);

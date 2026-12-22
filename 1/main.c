@@ -60,15 +60,15 @@ static void
 populate_freq_map (int *begin, size_t count)
 {
     CHECK_NULL (FREQ_MAP_KEYS);
-    FREQ_MAP_KEYS = mstd_arr_new (int, stdlib_alloc ());
+    FREQ_MAP_KEYS = mstd_arr_new (int, default_alloc ());
     CHECK_NONNULL (FREQ_MAP_KEYS);
 
     CHECK_NULL (FREQ_MAP_VALUES);
-    FREQ_MAP_VALUES = mstd_arr_new (size_t, stdlib_alloc ());
+    FREQ_MAP_VALUES = mstd_arr_new (size_t, default_alloc ());
     CHECK_NONNULL (FREQ_MAP_VALUES);
 
     CHECK_NULL (FREQ_MAP_ORDER);
-    FREQ_MAP_ORDER = mstd_arr_new (size_t, stdlib_alloc ());
+    FREQ_MAP_ORDER = mstd_arr_new (size_t, default_alloc ());
     CHECK_NONNULL (FREQ_MAP_ORDER);
 
     int *end = begin + count;
