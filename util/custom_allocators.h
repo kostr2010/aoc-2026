@@ -13,7 +13,7 @@ mstd_alloc default_alloc (void);
 
 #include "mstd/include/mstd_macro.h"
 
-void *
+static void *
 default_alloc_alloc (void *_Nullable resource, size_t align,
                      size_t bytes_count)
 {
@@ -22,7 +22,7 @@ default_alloc_alloc (void *_Nullable resource, size_t align,
     return malloc (bytes_count);
 }
 
-void
+static void
 default_alloc_free (void *_Nullable ptr, void *_Nullable resource,
                     size_t bytes_count_old)
 {
@@ -31,7 +31,7 @@ default_alloc_free (void *_Nullable ptr, void *_Nullable resource,
     free (ptr);
 }
 
-void *
+static void *
 default_alloc_realloc (void *_Nullable ptr, void *_Nullable resource,
                        size_t bytes_count_old, size_t bytes_count_new)
 {

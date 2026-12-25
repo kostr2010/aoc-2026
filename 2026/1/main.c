@@ -28,16 +28,16 @@ mstd_arr (int) FREQ_MAP_KEYS = NULL;
 mstd_arr (size_t) FREQ_MAP_VALUES = NULL;
 mstd_arr (size_t) FREQ_MAP_ORDER = NULL;
 
-int
+static int
 freq_map_order_cmp (const void *l, const void *r)
 {
-    size_t freq_l = FREQ_MAP_VALUES[*(size_t *)l];
-    size_t freq_r = FREQ_MAP_VALUES[*(size_t *)r];
+    size_t freq_l = FREQ_MAP_VALUES[*(const size_t *)l];
+    size_t freq_r = FREQ_MAP_VALUES[*(const size_t *)r];
     return freq_l < freq_r;
 }
 
 static void
-reset_freq_map ()
+reset_freq_map (void)
 {
     if (NULL != FREQ_MAP_KEYS)
         {
@@ -101,9 +101,9 @@ populate_freq_map (int *begin, size_t count)
     CHECK_EQ (mstd_arr_len (FREQ_MAP_ORDER), mstd_arr_len (FREQ_MAP_VALUES));
     CHECK_EQ (mstd_arr_len (FREQ_MAP_ORDER), mstd_arr_len (FREQ_MAP_KEYS));
 
-    mstd_algo_qsort (
-        FREQ_MAP_ORDER, FREQ_MAP_ORDER + mstd_arr_len (FREQ_MAP_ORDER),
-        mstd_arr_get_header (FREQ_MAP_ORDER)->elem_size, freq_map_order_cmp);
+    mstd_algo_qsort (FREQ_MAP_ORDER,
+                     FREQ_MAP_ORDER + mstd_arr_len (FREQ_MAP_ORDER),
+                     sizeof (FREQ_MAP_ORDER[0]), freq_map_order_cmp);
 }
 
 // Non-mutating
@@ -131,7 +131,7 @@ part_1 (int *begin, size_t count)
 // Non-mutating
 // O(count^2) performance because no map :(
 // And I can't be bothered to write one
-int
+static int
 part_2 (int *begin, size_t count)
 {
     int result = 1;
@@ -153,8 +153,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "1/test/part_1/in.txt";
-    const char fname_out[] = "1/test/part_1/out.txt";
+    const char fname_in[] = "2026/1/test/part_1/in.txt";
+    const char fname_out[] = "2026/1/test/part_1/out.txt";
 
     int expected;
     mstd_arr (int) expected_buf = NULL;
@@ -184,8 +184,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "1/test/part_2/in.txt";
-    const char fname_out[] = "1/test/part_2/out.txt";
+    const char fname_in[] = "2026/1/test/part_2/in.txt";
+    const char fname_out[] = "2026/1/test/part_2/out.txt";
 
     int expected;
     mstd_arr (int) expected_buf = NULL;
@@ -223,7 +223,7 @@ main (void)
             return EXIT_FAILURE;
         }
 
-    const char *input_fname = "1/input/in.txt";
+    const char *input_fname = "2026/1/input/in.txt";
 
     int res_part_1;
     mstd_arr (int) input_part_1 = NULL;

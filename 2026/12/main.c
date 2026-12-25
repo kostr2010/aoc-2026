@@ -17,13 +17,13 @@
 #define MSTD_IMPL
 #include "mstd/include/mstd.h"
 
-int
+static int
 part_1 (void)
 {
     return 0;
 }
 
-int
+static int
 part_2 (void)
 {
     return 0;
@@ -57,8 +57,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "11/test/part_1/in1.txt";
-    const char fname_out[] = "11/test/part_1/out1.txt";
+    const char fname_in[] = "2026/12/test/part_1/in1.txt";
+    const char fname_out[] = "2026/12/test/part_1/out1.txt";
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
     MSTD_MACRO_UNUSED_VAR (fname_out);
@@ -70,8 +70,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "11/test/part_2/in1.txt";
-    const char fname_out[] = "11/test/part_2/out1.txt";
+    const char fname_in[] = "2026/12/test/part_2/in1.txt";
+    const char fname_out[] = "2026/12/test/part_2/out1.txt";
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
     MSTD_MACRO_UNUSED_VAR (fname_out);
@@ -79,19 +79,19 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
     test_part_2 (fname_in, fname_out);
 }
 
-MSTD_TEST_SUITE (day11, simple_presuite, simple_postsuite, part_1_input_1,
+MSTD_TEST_SUITE (day12, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_1);
 
 int
-main ()
+main (void)
 {
     SimpleEnv env = { 0 };
-    if (0 != mstd_test_suite_run (day11, &env, MSTD_TEST_PARAMS_NONE))
+    if (0 != mstd_test_suite_run (day12, &env, MSTD_TEST_PARAMS_NONE))
         {
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "11/input/in.txt";
+    const char fname_in[] = "2026/12/input/in.txt";
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
 

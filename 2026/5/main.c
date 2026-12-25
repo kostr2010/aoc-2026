@@ -64,7 +64,7 @@ typedef struct Cmd Cmd;
 
 #define RET_RES_OR_ACC(res, acc) return res > 9999 ? acc : res
 
-int
+static int
 cmd_append (int acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_APPEND);
@@ -72,7 +72,7 @@ cmd_append (int acc, Cmd cmd)
     RET_RES_OR_ACC (res, acc);
 }
 
-int
+static int
 cmd_mul (int acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_MUL);
@@ -80,7 +80,7 @@ cmd_mul (int acc, Cmd cmd)
     RET_RES_OR_ACC (res, acc);
 }
 
-int
+static int
 cmd_div (int acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_DIV);
@@ -88,7 +88,7 @@ cmd_div (int acc, Cmd cmd)
     RET_RES_OR_ACC (res, acc);
 }
 
-int
+static int
 cmd_replace (int acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_REPL);
@@ -106,7 +106,7 @@ cmd_replace (int acc, Cmd cmd)
     RET_RES_OR_ACC (res, acc);
 }
 
-int
+static int
 cmd_oct (int acc, Cmd cmd)
 {
 #define LOG8_2 (3)
@@ -129,7 +129,7 @@ cmd_oct (int acc, Cmd cmd)
 #undef LOG8_2
 }
 
-int
+static int
 cmd_bksp (int acc, Cmd cmd)
 {
     CHECK_EQ (cmd.kind, CMD_BKSP);
@@ -137,7 +137,7 @@ cmd_bksp (int acc, Cmd cmd)
     RET_RES_OR_ACC (res, acc);
 }
 
-int
+static int
 execute_cmd (Cmd cmd, int acc)
 {
     switch (cmd.kind)
@@ -159,7 +159,7 @@ execute_cmd (Cmd cmd, int acc)
         }
 }
 
-Cmd
+static Cmd
 parse_cmd (const char *start, const char *end, size_t *count)
 {
 #define DELIM_CMD_START '['
@@ -246,7 +246,7 @@ parse_cmd (const char *start, const char *end, size_t *count)
 #undef DELIM_CMD_END
 }
 
-mstd_arr (Cmd) parse_buttons (const char *chbuf, size_t count)
+static mstd_arr (Cmd) parse_buttons (const char *chbuf, size_t count)
 {
     const char *end = chbuf + count;
     // trim endline to leave only the command sequence
@@ -268,7 +268,7 @@ mstd_arr (Cmd) parse_buttons (const char *chbuf, size_t count)
     return buttons;
 }
 
-int
+static int
 int_cmp (const void *l, const void *r)
 {
     return *(const int *)l < *(const int *)r;
@@ -276,7 +276,7 @@ int_cmp (const void *l, const void *r)
 
 // still no hash set, so we settle for the linear search for current step and
 // nlogn for all previous steps :(
-int
+static int
 solution (const char *chbuf, size_t count, size_t max_steps)
 {
     // poor-man's tree impl
@@ -379,13 +379,13 @@ solution (const char *chbuf, size_t count, size_t max_steps)
     return ans;
 }
 
-int
+static int
 part_1 (const char *chbuf, size_t count)
 {
     return solution (chbuf, count, MAX_BUTTON_PRESS_COUNT);
 }
 
-int
+static int
 part_2 (const char *chbuf, size_t count)
 {
     return solution (chbuf, count, UINT_MAX);
@@ -443,8 +443,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "5/test/part_1/in1.txt";
-    const char fname_out[] = "5/test/part_1/out1.txt";
+    const char fname_in[] = "2026/5/test/part_1/in1.txt";
+    const char fname_out[] = "2026/5/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -453,8 +453,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "5/test/part_2/in1.txt";
-    const char fname_out[] = "5/test/part_2/out1.txt";
+    const char fname_in[] = "2026/5/test/part_2/in1.txt";
+    const char fname_out[] = "2026/5/test/part_2/out1.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -463,7 +463,7 @@ MSTD_TEST_SUITE (day5, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_1);
 
 int
-main ()
+main (void)
 {
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day5, &env, MSTD_TEST_PARAMS_NONE))
@@ -471,7 +471,7 @@ main ()
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "5/input/in.txt";
+    const char fname_in[] = "2026/5/input/in.txt";
 
     int res_part_1;
     mstd_arr (char) chbuf = NULL;

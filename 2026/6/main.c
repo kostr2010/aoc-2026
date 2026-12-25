@@ -68,19 +68,20 @@ struct GraphNode
 };
 typedef struct GraphNode GraphNode;
 
-mstd_arr (GraphNode) extend_graph_if_needed (mstd_arr (GraphNode) g, int id)
+static mstd_arr (GraphNode)
+    extend_graph_if_needed (mstd_arr (GraphNode) g, int id)
 {
     // expand the graph
-    int cur_graph_len = mstd_arr_len (g);
+    int cur_graph_len = (int)mstd_arr_len (g);
     if (id >= cur_graph_len)
         {
-            g = mstd_arr_fit (g, id - cur_graph_len + 1);
+            g = mstd_arr_fit (g, (size_t)(id - cur_graph_len + 1));
             CHECK_NONNULL (g);
             for (int i = cur_graph_len; i <= id; ++i)
                 {
                     GraphNode new_node = {
                         .id = i,
-                        .visit_tag = UINT_MAX,
+                        .visit_tag = INT_MIN,
                         .neighbour_count = 0,
                         .neighbours = { 0 },
                     };
@@ -90,7 +91,7 @@ mstd_arr (GraphNode) extend_graph_if_needed (mstd_arr (GraphNode) g, int id)
     return g;
 }
 
-mstd_arr (GraphNode) parse_graph (const mstd_view *lines, size_t count)
+static mstd_arr (GraphNode) parse_graph (const mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
     CHECK_NEQ (0, count);
@@ -140,36 +141,30 @@ mstd_arr (GraphNode) parse_graph (const mstd_view *lines, size_t count)
     return graph;
 }
 
-_Bool
+static _Bool
 is_invalid (GraphNode *gn)
 {
     return gn->neighbour_count == 0 || gn->neighbour_count == 1;
 }
 
-_Bool
+static _Bool
 is_corner (GraphNode *gn)
 {
     return gn->neighbour_count == CORNER_NEIGHBOUR_COUNT;
 }
 
-_Bool
-is_edge (GraphNode *gn)
-{
-    return is_corner (gn) || gn->neighbour_count == EDGE_NEIGHBOUR_COUNT;
-}
-
 // hack to "capture" dist array in dijkstra comparator
 static size_t *DIST_PROXY = NULL;
 
-int
+static int
 dijkstra_cmp (const void *l, const void *r)
 {
     CHECK_NONNULL (DIST_PROXY);
-    return DIST_PROXY[(*(const GraphNode **)l)->id]
-           < DIST_PROXY[(*(const GraphNode **)r)->id];
+    return DIST_PROXY[(*(const GraphNode *const *)l)->id]
+           < DIST_PROXY[(*(const GraphNode *const *)r)->id];
 }
 
-mstd_arr (size_t) dijkstra (GraphNode *source)
+static mstd_arr (size_t) dijkstra (GraphNode *source)
 {
     CHECK_NONNULL (source);
     GraphNode *g = (source - source->id);
@@ -242,7 +237,7 @@ mstd_arr (size_t) dijkstra (GraphNode *source)
     return dist;
 }
 
-mstd_arr (size_t) bfs (GraphNode *source)
+static mstd_arr (size_t) bfs (GraphNode *source)
 {
     CHECK_NONNULL (source);
     GraphNode *g = (source - source->id);
@@ -306,35 +301,7 @@ mstd_arr (size_t) bfs (GraphNode *source)
     return dist;
 }
 
-mstd_arr (size_t) oppos_corner_dists (size_t *dists, size_t count, size_t h)
-{
-    CHECK_NONNULL (dists);
-    CHECK_NEQ (0, count);
-    CHECK_NEQ (0, h);
-
-    mstd_arr (size_t) oppos_dists = mstd_arr_new (size_t, default_alloc ());
-    CHECK_NONNULL (oppos_dists);
-    oppos_dists = mstd_arr_fit (oppos_dists, count);
-    CHECK_NONNULL (oppos_dists);
-
-    for (size_t i = 0; i < count; ++i)
-        {
-            size_t dist = dists[i];
-            if (dist == SIZE_MAX)
-                {
-                    mstd_arr_push (oppos_dists, SIZE_MAX);
-                }
-            else
-                {
-                    mstd_arr_push (oppos_dists, 2 * h - dist);
-                }
-        }
-    CHECK_EQ (mstd_arr_len (dists), mstd_arr_len (oppos_dists));
-
-    return oppos_dists;
-}
-
-int
+static int
 part_1 (const mstd_view *lbuf, size_t count)
 {
     int res = 0;
@@ -366,6 +333,8 @@ part_1 (const mstd_view *lbuf, size_t count)
         // calculate distance to each point from pivot corner
         mstd_arr (size_t) dists[MAX_CORNER_COUNT] = { 0 };
 
+        (void)(bfs);
+        (void)(dijkstra);
         MSTD_MACRO_SCOPE (dists[PIVOT_CORNER]
                           = bfs /*dijkstra*/ (corners[PIVOT_CORNER]),
                           mstd_arr_delete (dists[PIVOT_CORNER]))
@@ -422,7 +391,7 @@ part_1 (const mstd_view *lbuf, size_t count)
     return res;
 }
 
-Coord
+static Coord
 part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
         size_t ccount, size_t target)
 {
@@ -501,26 +470,26 @@ part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
                 // | y_ = c3 * x + c4 * y + b2
 
                 // 0
-                int l0 = dists[PIVOT_CORNER][coords[0].id];
-                int r0 = dists[aux_corner][coords[0].id];
-                int x0 = (l0 - r0 + h) / 2;
-                int y0 = (l0 + r0 - h) / 2;
+                int l0 = (int)dists[PIVOT_CORNER][coords[0].id];
+                int r0 = (int)dists[aux_corner][coords[0].id];
+                int x0 = (l0 - r0 + (int)h) / 2;
+                int y0 = (l0 + r0 - (int)h) / 2;
                 int x0_ = coords[0].x;
                 int y0_ = coords[0].y;
 
                 // 1
-                int l1 = dists[PIVOT_CORNER][coords[1].id];
-                int r1 = dists[aux_corner][coords[1].id];
-                int x1 = (l1 - r1 + h) / 2;
-                int y1 = (l1 + r1 - h) / 2;
+                int l1 = (int)dists[PIVOT_CORNER][coords[1].id];
+                int r1 = (int)dists[aux_corner][coords[1].id];
+                int x1 = (l1 - r1 + (int)h) / 2;
+                int y1 = (l1 + r1 - (int)h) / 2;
                 int x1_ = coords[1].x;
                 int y1_ = coords[1].y;
 
                 // 2
-                int l2 = dists[PIVOT_CORNER][coords[2].id];
-                int r2 = dists[aux_corner][coords[2].id];
-                int x2 = (l2 - r2 + h) / 2;
-                int y2 = (l2 + r2 - h) / 2;
+                int l2 = (int)dists[PIVOT_CORNER][coords[2].id];
+                int r2 = (int)dists[aux_corner][coords[2].id];
+                int x2 = (l2 - r2 + (int)h) / 2;
+                int y2 = (l2 + r2 - (int)h) / 2;
                 int x2_ = coords[2].x;
                 int y2_ = coords[2].y;
 
@@ -533,12 +502,12 @@ part_2 (const mstd_view *lbuf, size_t lcount, const Coord *coords,
                 int b1 = x0_ - c1 * x0 - c2 * y0;
                 int b2 = y0_ - c3 * x0 - c4 * y0;
 
-                int l = dists[PIVOT_CORNER][target];
-                int r = dists[aux_corner][target];
-                int x = (l - r + h) / 2;
-                int y = (l + r - h) / 2;
+                int l = (int)dists[PIVOT_CORNER][target];
+                int r = (int)dists[aux_corner][target];
+                int x = (l - r + (int)h) / 2;
+                int y = (l + r - (int)h) / 2;
 
-                res.id = target;
+                res.id = (int)target;
                 res.x = c1 * x + c2 * y + b1;
                 res.y = c3 * x + c4 * y + b2;
             }
@@ -617,8 +586,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "6/test/part_1/in1.txt";
-    const char fname_out[] = "6/test/part_1/out1.txt";
+    const char fname_in[] = "2026/6/test/part_1/in1.txt";
+    const char fname_out[] = "2026/6/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -627,8 +596,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "6/test/part_2/in1.txt";
-    const char fname_out[] = "6/test/part_2/out1.txt";
+    const char fname_in[] = "2026/6/test/part_2/in1.txt";
+    const char fname_out[] = "2026/6/test/part_2/out1.txt";
 
     Coord coords[] = {
         { .id = 1, .x = 11, .y = 20 },
@@ -643,7 +612,7 @@ MSTD_TEST_SUITE (day6, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_1);
 
 int
-main ()
+main (void)
 {
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day6, &env, MSTD_TEST_PARAMS_NONE))
@@ -651,7 +620,7 @@ main ()
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "6/input/in.txt";
+    const char fname_in[] = "2026/6/input/in.txt";
 
     int res_part_1;
     mstd_arr (char) chbuf = NULL;

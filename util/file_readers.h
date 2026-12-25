@@ -42,13 +42,13 @@ mstd_arr (char) read_char_buffer (const char *fname)
 
         chbuf = mstd_arr_new (char, default_alloc ());
         CHECK_NONNULL (chbuf);
-        chbuf = mstd_arr_fit_exact (chbuf, fsize * sizeof (char));
+        chbuf = mstd_arr_fit_exact (chbuf, (size_t)(fsize) * sizeof (char));
         CHECK_NONNULL (chbuf);
 
-        size_t count = fread (chbuf, sizeof (char), fsize, ifile);
+        size_t count = fread (chbuf, sizeof (char), (size_t)(fsize), ifile);
         CHECK_EQ (fsize, (long)count);
 
-        mstd_arr_get_header (chbuf)->elem_count = count;
+        chbuf = mstd_arr_resize (chbuf, count);
     }
 
     return chbuf;
@@ -129,10 +129,12 @@ mstd_arr (int) read_int_buffer (const char *fname)
 int
 parse_int (const char *start, const char *end, size_t *count)
 {
+    assert (end >= start);
+
     int sign = 1;
     int res = 0;
 
-    const size_t max_len = end - start;
+    const size_t max_len = (size_t)(end - start);
 
     size_t number_len;
     for (number_len = 0; number_len < max_len; ++number_len)

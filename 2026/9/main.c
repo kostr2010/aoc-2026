@@ -93,7 +93,7 @@ struct Input
 };
 typedef struct Input Input;
 
-Input
+static Input
 parse_input (mstd_view *lbuf, size_t lcount)
 {
     CHECK_NONNULL (lbuf);
@@ -133,31 +133,31 @@ parse_input (mstd_view *lbuf, size_t lcount)
     };
 }
 
-_Bool
+static _Bool
 is_damaged (size_t idx, const mstd_arr (Tile) grid)
 {
     CHECK_NONNULL (grid);
-    assert (idx < mstd_arr_len ((mstd_arr (Tile))grid));
+    assert (idx < mstd_arr_len (grid));
     return grid[idx] == TILE_DAMAGED;
 }
 
-_Bool
+static _Bool
 is_obstruction (size_t idx, const mstd_arr (Tile) grid)
 {
     CHECK_NONNULL (grid);
-    assert (idx < mstd_arr_len ((mstd_arr (Tile))grid));
+    assert (idx < mstd_arr_len (grid));
     return grid[idx] == TILE_OBSTRUCTION;
 }
 
-_Bool
+static _Bool
 is_damaged_or_obstruction (size_t idx, const mstd_arr (Tile) grid)
 {
     CHECK_NONNULL (grid);
-    assert (idx < mstd_arr_len ((mstd_arr (Tile))grid));
+    assert (idx < mstd_arr_len (grid));
     return is_damaged (idx, grid) || is_obstruction (idx, grid);
 }
 
-int
+static int
 is_damaged_cb (const void *idx_p, const void *grid_p)
 {
     CHECK_NONNULL (idx_p);
@@ -167,7 +167,7 @@ is_damaged_cb (const void *idx_p, const void *grid_p)
     return is_damaged (idx, grid);
 }
 
-_Bool
+static _Bool
 is_in_bounds (size_t idx, Direction dir, Input in)
 {
     switch (dir)
@@ -185,7 +185,7 @@ is_in_bounds (size_t idx, Direction dir, Input in)
         }
 }
 
-size_t
+static size_t
 get_idx_in_direction (size_t idx, Direction dir, Input in)
 {
     CHECK_EQ (1, is_in_bounds (idx, dir, in));
@@ -205,7 +205,7 @@ get_idx_in_direction (size_t idx, Direction dir, Input in)
         }
 }
 
-connection_holder_t
+static connection_holder_t
 get_available_connections (size_t idx, Input in, _Bool is_conservative)
 {
     if (!is_damaged (idx, in.grid))
@@ -225,15 +225,16 @@ get_available_connections (size_t idx, Input in, _Bool is_conservative)
                 {
                     continue;
                 }
-            available_connections |= (!!(TILE_CONNECTIONS[neighbour]
-                                         & (0x1 << OPPOSING_DIRECTIONS[d]))
-                                      << d);
+            available_connections
+                |= (connection_holder_t)(!!(TILE_CONNECTIONS[neighbour]
+                                            & (0x1 << OPPOSING_DIRECTIONS[d]))
+                                         << d);
         }
 
     return available_connections;
 }
 
-_Bool
+static _Bool
 match_tile (size_t idx, Input in, connection_holder_t available_connections)
 {
     for (size_t i = 0; i < ARR_LEN (TILES); ++i)
@@ -253,7 +254,7 @@ match_tile (size_t idx, Input in, connection_holder_t available_connections)
     return 0;
 }
 
-_Bool
+static _Bool
 restore_tile (size_t idx, Input in, _Bool is_conservative)
 {
     if (!is_damaged (idx, in.grid))
@@ -268,7 +269,7 @@ restore_tile (size_t idx, Input in, _Bool is_conservative)
     return match_tile (idx, in, available_connections);
 }
 
-void
+static void
 dump_input (Input in)
 {
     printf ("\n");
@@ -276,14 +277,14 @@ dump_input (Input in)
         {
             for (size_t j = 0; j < in.grid_width; ++j)
                 {
-                    printf ("%c", in.grid[i * in.grid_width + j]);
+                    printf ("%c", (char)in.grid[i * in.grid_width + j]);
                 }
             printf ("\n");
         }
     printf ("\n");
 }
 
-void
+static void
 deduce_input (Input in)
 {
     mstd_arr (size_t) roots = NULL;
@@ -329,7 +330,7 @@ deduce_input (Input in)
     }
 }
 
-void
+static void
 populate_grid (Input in, mstd_arr (size_t) stack)
 {
     const size_t stack_size = mstd_arr_len (stack);
@@ -363,7 +364,7 @@ populate_grid (Input in, mstd_arr (size_t) stack)
         }
 }
 
-size_t
+static size_t
 calculate_degree (size_t start_idx, size_t idx, Input in,
                   mstd_arr (_Bool) visited)
 {
@@ -393,10 +394,8 @@ calculate_degree (size_t start_idx, size_t idx, Input in,
     return i;
 }
 
-size_t dfs_counter = 0;
-
 // often called, need to remove allocations
-_Bool
+static _Bool
 can_reach_idx (size_t from, size_t to, Input in, mstd_arr (_Bool) visited,
                mstd_arr (size_t) wires)
 {
@@ -476,12 +475,11 @@ can_reach_idx (size_t from, size_t to, Input in, mstd_arr (_Bool) visited,
     return found;
 }
 
-_Bool
+static _Bool
 find_max_cycle_dfs (size_t start_idx, size_t target_loop_len, size_t idx,
                     Input in, mstd_arr (_Bool) visited,
                     mstd_arr (size_t) wires, mstd_arr (size_t) stack)
 {
-    ++dfs_counter;
     // printf ("DFS: %zu\n", idx);
     if (visited[idx])
         {
@@ -675,7 +673,7 @@ find_max_cycle_dfs (size_t start_idx, size_t target_loop_len, size_t idx,
     return 0;
 }
 
-void
+static void
 trace_wires_dfs (size_t idx, size_t cur_wire_start, Input in,
                  mstd_arr (_Bool) visited, mstd_arr (size_t) wires)
 {
@@ -727,7 +725,7 @@ trace_wires_dfs (size_t idx, size_t cur_wire_start, Input in,
         }
 }
 
-mstd_arr (size_t) trace_wires (Input in)
+static mstd_arr (size_t) trace_wires (Input in)
 {
     size_t grid_size = mstd_arr_len (in.grid);
 
@@ -772,7 +770,7 @@ mstd_arr (size_t) trace_wires (Input in)
     return wires;
 }
 
-void
+static void
 complete_input (Input in)
 {
     const size_t grid_size = in.grid_height * in.grid_width;
@@ -848,19 +846,17 @@ complete_input (Input in)
                 stack = mstd_arr_fit (stack, grid_size);
                 CHECK_NONNULL (stack);
                 // dump_input (in);
-                dfs_counter = 0;
                 _Bool res = find_max_cycle_dfs (start_idx, target_loop_len,
                                                 start_idx, in, visited, wires,
                                                 stack);
                 // dump_input (in);
-                printf ("DFS counter: %zu\n", dfs_counter);
                 CHECK_EQ (1, res);
             }
         }
     }
 }
 
-long long
+static long long
 estimate_cost (Input in)
 {
     long long estimate = 0;
@@ -871,8 +867,8 @@ estimate_cost (Input in)
             long long base_cost = TILE_COSTS[tile];
 
             long long pos_factor = 1;
-            pos_factor += 1 * (i / in.grid_width);
-            pos_factor += 1000 * (i % in.grid_width);
+            pos_factor += (long long)(1 * (i / in.grid_width));
+            pos_factor += (long long)(1000 * (i % in.grid_width));
 
             estimate += base_cost * pos_factor;
         }
@@ -880,7 +876,7 @@ estimate_cost (Input in)
     return estimate;
 }
 
-long long
+static long long
 part_1 (mstd_view *lbuf, size_t lcount)
 {
     Input in = parse_input (lbuf, lcount);
@@ -894,7 +890,7 @@ part_1 (mstd_view *lbuf, size_t lcount)
     return estimate;
 }
 
-long long
+static long long
 part_2 (mstd_view *lbuf, size_t lcount)
 {
     Input in = parse_input (lbuf, lcount);
@@ -975,8 +971,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in1.txt";
-    const char fname_out[] = "9/test/part_1/out1.txt";
+    const char fname_in[] = "2026/9/test/part_1/in1.txt";
+    const char fname_out[] = "2026/9/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -985,8 +981,8 @@ MSTD_TEST (part_1_input_2, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in2.txt";
-    const char fname_out[] = "9/test/part_1/out2.txt";
+    const char fname_in[] = "2026/9/test/part_1/in2.txt";
+    const char fname_out[] = "2026/9/test/part_1/out2.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -995,8 +991,8 @@ MSTD_TEST (part_1_input_3, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in3.txt";
-    const char fname_out[] = "9/test/part_1/out3.txt";
+    const char fname_in[] = "2026/9/test/part_1/in3.txt";
+    const char fname_out[] = "2026/9/test/part_1/out3.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -1005,8 +1001,8 @@ MSTD_TEST (part_1_input_4, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in4.txt";
-    const char fname_out[] = "9/test/part_1/out4.txt";
+    const char fname_in[] = "2026/9/test/part_1/in4.txt";
+    const char fname_out[] = "2026/9/test/part_1/out4.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -1015,8 +1011,8 @@ MSTD_TEST (part_1_input_5, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in5.txt";
-    const char fname_out[] = "9/test/part_1/out5.txt";
+    const char fname_in[] = "2026/9/test/part_1/in5.txt";
+    const char fname_out[] = "2026/9/test/part_1/out5.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -1025,8 +1021,8 @@ MSTD_TEST (part_1_input_6, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in6.txt";
-    const char fname_out[] = "9/test/part_1/out6.txt";
+    const char fname_in[] = "2026/9/test/part_1/in6.txt";
+    const char fname_out[] = "2026/9/test/part_1/out6.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -1035,8 +1031,8 @@ MSTD_TEST (part_1_input_7, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in7.txt";
-    const char fname_out[] = "9/test/part_1/out7.txt";
+    const char fname_in[] = "2026/9/test/part_1/in7.txt";
+    const char fname_out[] = "2026/9/test/part_1/out7.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -1045,8 +1041,8 @@ MSTD_TEST (part_1_input_8, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_1/in8.txt";
-    const char fname_out[] = "9/test/part_1/out8.txt";
+    const char fname_in[] = "2026/9/test/part_1/in8.txt";
+    const char fname_out[] = "2026/9/test/part_1/out8.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -1055,8 +1051,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in1.txt";
-    const char fname_out[] = "9/test/part_2/out1.txt";
+    const char fname_in[] = "2026/9/test/part_2/in1.txt";
+    const char fname_out[] = "2026/9/test/part_2/out1.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1065,8 +1061,8 @@ MSTD_TEST (part_2_input_2, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in2.txt";
-    const char fname_out[] = "9/test/part_2/out2.txt";
+    const char fname_in[] = "2026/9/test/part_2/in2.txt";
+    const char fname_out[] = "2026/9/test/part_2/out2.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1075,8 +1071,8 @@ MSTD_TEST (part_2_input_3, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in3.txt";
-    const char fname_out[] = "9/test/part_2/out3.txt";
+    const char fname_in[] = "2026/9/test/part_2/in3.txt";
+    const char fname_out[] = "2026/9/test/part_2/out3.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1085,8 +1081,8 @@ MSTD_TEST (part_2_input_4, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in4.txt";
-    const char fname_out[] = "9/test/part_2/out4.txt";
+    const char fname_in[] = "2026/9/test/part_2/in4.txt";
+    const char fname_out[] = "2026/9/test/part_2/out4.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1095,8 +1091,8 @@ MSTD_TEST (part_2_input_5, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in5.txt";
-    const char fname_out[] = "9/test/part_2/out5.txt";
+    const char fname_in[] = "2026/9/test/part_2/in5.txt";
+    const char fname_out[] = "2026/9/test/part_2/out5.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1105,8 +1101,8 @@ MSTD_TEST (part_2_input_6, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in6.txt";
-    const char fname_out[] = "9/test/part_2/out6.txt";
+    const char fname_in[] = "2026/9/test/part_2/in6.txt";
+    const char fname_out[] = "2026/9/test/part_2/out6.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1115,8 +1111,8 @@ MSTD_TEST (part_2_input_7, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in7.txt";
-    const char fname_out[] = "9/test/part_2/out7.txt";
+    const char fname_in[] = "2026/9/test/part_2/in7.txt";
+    const char fname_out[] = "2026/9/test/part_2/out7.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1125,8 +1121,8 @@ MSTD_TEST (part_2_input_8, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in8.txt";
-    const char fname_out[] = "9/test/part_2/out8.txt";
+    const char fname_in[] = "2026/9/test/part_2/in8.txt";
+    const char fname_out[] = "2026/9/test/part_2/out8.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1135,8 +1131,8 @@ MSTD_TEST (part_2_input_9, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "9/test/part_2/in9.txt";
-    const char fname_out[] = "9/test/part_2/out9.txt";
+    const char fname_in[] = "2026/9/test/part_2/in9.txt";
+    const char fname_out[] = "2026/9/test/part_2/out9.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -1150,15 +1146,17 @@ MSTD_TEST_SUITE (day9, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_9);
 
 int
-main ()
+main (void)
 {
+    (void)(dump_input);
+
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day9, &env, MSTD_TEST_PARAMS_NONE))
         {
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "9/input/in.txt";
+    const char fname_in[] = "2026/9/input/in.txt";
 
     long long res_part_1;
     mstd_arr (char) chbuf = NULL;
@@ -1181,24 +1179,27 @@ main ()
 
     printf ("%lld\n", res_part_1);
 
-    long long res_part_2;
-    chbuf = NULL;
-    MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
-                      mstd_arr_delete (chbuf))
-    {
-        CHECK_NONNULL (chbuf);
+    printf ("#================================#\n");
+    printf ("# DAY 9 PART 2 **IS NOT SOLVED** #\n");
+    printf ("#================================#\n");
+    MSTD_MACRO_UNUSED_VAR (part_2);
 
-        mstd_arr (mstd_view) lbuf = NULL;
-        MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len (chbuf)),
-                          mstd_arr_delete (lbuf))
-        {
-            CHECK_NONNULL (lbuf);
-
-            res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
-        }
-    }
-
+    // long long res_part_2;
+    // chbuf = NULL;
+    // MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
+    //                   mstd_arr_delete (chbuf))
+    // {
+    //     CHECK_NONNULL (chbuf);
+    //     mstd_arr (mstd_view) lbuf = NULL;
+    //     MSTD_MACRO_SCOPE (lbuf = to_lines_buffer (chbuf, mstd_arr_len
+    //     (chbuf)),
+    //                       mstd_arr_delete (lbuf))
+    //     {
+    //         CHECK_NONNULL (lbuf);
+    //         printf();
+    //         res_part_2 = part_2 (lbuf, mstd_arr_len (lbuf));
+    //     }
+    // }
     // CHECK_EQ (FIXME:, res_part_2);
-
-    printf ("%lld\n", res_part_2);
+    // printf ("%lld\n", res_part_2);
 }

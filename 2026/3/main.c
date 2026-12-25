@@ -23,7 +23,7 @@ enum TileKind
     TILE_KIND_TREE = '#',
 };
 
-void
+static void
 verify_map_shape (mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
@@ -48,7 +48,7 @@ verify_map_shape (mstd_view *lines, size_t count)
 //         #
 //      #
 //        #
-int
+static int
 is_square (mstd_view *lines, size_t count, size_t x1, size_t y1, size_t x2,
            size_t y2)
 {
@@ -94,7 +94,7 @@ is_square (mstd_view *lines, size_t count, size_t x1, size_t y1, size_t x2,
     return 0;
 }
 
-mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
+static mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
 {
     verify_map_shape (lines, count);
 
@@ -130,7 +130,7 @@ mstd_arr (mstd_arr (size_t)) scan_forest (mstd_view *lines, size_t count)
 }
 
 // Non-mutating
-int
+static int
 part_1 (mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
@@ -173,7 +173,7 @@ part_1 (mstd_view *lines, size_t count)
 }
 
 // Non-mutating
-int
+static int
 part_2 (mstd_view *lines, size_t count)
 {
     CHECK_NONNULL (lines);
@@ -295,8 +295,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in1.txt";
-    const char fname_out[] = "3/test/part_1/out1.txt";
+    const char fname_in[] = "2026/3/test/part_1/in1.txt";
+    const char fname_out[] = "2026/3/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -305,8 +305,8 @@ MSTD_TEST (part_1_input_2, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in2.txt";
-    const char fname_out[] = "3/test/part_1/out2.txt";
+    const char fname_in[] = "2026/3/test/part_1/in2.txt";
+    const char fname_out[] = "2026/3/test/part_1/out2.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -315,8 +315,8 @@ MSTD_TEST (part_1_input_3, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in3.txt";
-    const char fname_out[] = "3/test/part_1/out3.txt";
+    const char fname_in[] = "2026/3/test/part_1/in3.txt";
+    const char fname_out[] = "2026/3/test/part_1/out3.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -325,8 +325,8 @@ MSTD_TEST (part_1_input_4, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in4.txt";
-    const char fname_out[] = "3/test/part_1/out4.txt";
+    const char fname_in[] = "2026/3/test/part_1/in4.txt";
+    const char fname_out[] = "2026/3/test/part_1/out4.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -335,8 +335,8 @@ MSTD_TEST (part_1_input_5, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in5.txt";
-    const char fname_out[] = "3/test/part_1/out5.txt";
+    const char fname_in[] = "2026/3/test/part_1/in5.txt";
+    const char fname_out[] = "2026/3/test/part_1/out5.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -345,8 +345,8 @@ MSTD_TEST (part_1_input_6, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in6.txt";
-    const char fname_out[] = "3/test/part_1/out6.txt";
+    const char fname_in[] = "2026/3/test/part_1/in6.txt";
+    const char fname_out[] = "2026/3/test/part_1/out6.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -355,8 +355,8 @@ MSTD_TEST (part_1_input_7, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in7.txt";
-    const char fname_out[] = "3/test/part_1/out7.txt";
+    const char fname_in[] = "2026/3/test/part_1/in7.txt";
+    const char fname_out[] = "2026/3/test/part_1/out7.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -365,8 +365,8 @@ MSTD_TEST (part_1_input_8, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in8.txt";
-    const char fname_out[] = "3/test/part_1/out8.txt";
+    const char fname_in[] = "2026/3/test/part_1/in8.txt";
+    const char fname_out[] = "2026/3/test/part_1/out8.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -375,8 +375,8 @@ MSTD_TEST (part_1_input_9, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in9.txt";
-    const char fname_out[] = "3/test/part_1/out9.txt";
+    const char fname_in[] = "2026/3/test/part_1/in9.txt";
+    const char fname_out[] = "2026/3/test/part_1/out9.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -385,8 +385,8 @@ MSTD_TEST (part_1_input_10, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_1/in10.txt";
-    const char fname_out[] = "3/test/part_1/out10.txt";
+    const char fname_in[] = "2026/3/test/part_1/in10.txt";
+    const char fname_out[] = "2026/3/test/part_1/out10.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -395,8 +395,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in1.txt";
-    const char fname_out[] = "3/test/part_2/out1.txt";
+    const char fname_in[] = "2026/3/test/part_2/in1.txt";
+    const char fname_out[] = "2026/3/test/part_2/out1.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -405,8 +405,8 @@ MSTD_TEST (part_2_input_2, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in2.txt";
-    const char fname_out[] = "3/test/part_2/out2.txt";
+    const char fname_in[] = "2026/3/test/part_2/in2.txt";
+    const char fname_out[] = "2026/3/test/part_2/out2.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -415,8 +415,8 @@ MSTD_TEST (part_2_input_3, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in3.txt";
-    const char fname_out[] = "3/test/part_2/out3.txt";
+    const char fname_in[] = "2026/3/test/part_2/in3.txt";
+    const char fname_out[] = "2026/3/test/part_2/out3.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -425,8 +425,8 @@ MSTD_TEST (part_2_input_4, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in4.txt";
-    const char fname_out[] = "3/test/part_2/out4.txt";
+    const char fname_in[] = "2026/3/test/part_2/in4.txt";
+    const char fname_out[] = "2026/3/test/part_2/out4.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -435,8 +435,8 @@ MSTD_TEST (part_2_input_5, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in5.txt";
-    const char fname_out[] = "3/test/part_2/out5.txt";
+    const char fname_in[] = "2026/3/test/part_2/in5.txt";
+    const char fname_out[] = "2026/3/test/part_2/out5.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -445,8 +445,8 @@ MSTD_TEST (part_2_input_6, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in6.txt";
-    const char fname_out[] = "3/test/part_2/out6.txt";
+    const char fname_in[] = "2026/3/test/part_2/in6.txt";
+    const char fname_out[] = "2026/3/test/part_2/out6.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -455,8 +455,8 @@ MSTD_TEST (part_2_input_7, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in7.txt";
-    const char fname_out[] = "3/test/part_2/out7.txt";
+    const char fname_in[] = "2026/3/test/part_2/in7.txt";
+    const char fname_out[] = "2026/3/test/part_2/out7.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -465,8 +465,8 @@ MSTD_TEST (part_2_input_8, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "3/test/part_2/in8.txt";
-    const char fname_out[] = "3/test/part_2/out8.txt";
+    const char fname_in[] = "2026/3/test/part_2/in8.txt";
+    const char fname_out[] = "2026/3/test/part_2/out8.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -480,7 +480,7 @@ MSTD_TEST_SUITE (day3, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_7, part_2_input_8);
 
 int
-main ()
+main (void)
 {
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day3, &env, MSTD_TEST_PARAMS_NONE))
@@ -491,7 +491,7 @@ main ()
     int res_part_1;
     int res_part_2;
     mstd_arr (char) chbuf = NULL;
-    const char fname_in[] = "3/input/in.txt";
+    const char fname_in[] = "2026/3/input/in.txt";
     MSTD_MACRO_SCOPE (chbuf = read_char_buffer (fname_in),
                       mstd_arr_delete (chbuf))
     {

@@ -2,3 +2,6 @@
 	path = mstd
 	url = git@github.com:kostr2010/mstd.git
 	branch = master
+[submodule "cbuild"]
+	path = cbuild
+	url = git@github.com:kostr2010/cbuild.git

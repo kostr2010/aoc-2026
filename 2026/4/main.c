@@ -29,7 +29,7 @@ enum BarcodeColor
 };
 typedef enum BarcodeColor BarcodeColor;
 
-int
+static int
 is_valid_barcode (mstd_view line)
 {
     for (size_t i = 0; i < mstd_view_len (line); ++i)
@@ -53,7 +53,7 @@ is_valid_barcode (mstd_view line)
     return 1;
 }
 
-int
+static int
 is_valid_period (mstd_view line, size_t t)
 {
     size_t line_len = mstd_view_len (line);
@@ -88,13 +88,13 @@ is_valid_period (mstd_view line, size_t t)
     return 1;
 }
 
-int
+static int
 part_1 (mstd_view *lines, size_t lines_count)
 {
     MSTD_MACRO_UNUSED_VAR (lines);
     MSTD_MACRO_UNUSED_VAR (lines_count);
 
-    int sum = 0;
+    size_t sum = 0;
     for (size_t i = 0; i < lines_count; ++i)
         {
             mstd_view line = lines[i];
@@ -112,10 +112,10 @@ part_1 (mstd_view *lines, size_t lines_count)
             sum += t;
         }
 
-    return sum;
+    return (int)sum;
 }
 
-int
+static int
 part_2 (mstd_view line)
 {
     size_t line_len = mstd_view_len (line);
@@ -123,11 +123,11 @@ part_2 (mstd_view line)
         {
             if (is_valid_period (line, t))
                 {
-                    return t;
+                    return (int)t;
                 }
         }
 
-    return line_len;
+    return (int)line_len;
 }
 
 static void
@@ -193,8 +193,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "4/test/part_1/in1.txt";
-    const char fname_out[] = "4/test/part_1/out1.txt";
+    const char fname_in[] = "2026/4/test/part_1/in1.txt";
+    const char fname_out[] = "2026/4/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -203,8 +203,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "4/test/part_2/in1.txt";
-    const char fname_out[] = "4/test/part_2/out1.txt";
+    const char fname_in[] = "2026/4/test/part_2/in1.txt";
+    const char fname_out[] = "2026/4/test/part_2/out1.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -213,7 +213,7 @@ MSTD_TEST_SUITE (day4, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_1);
 
 int
-main ()
+main (void)
 {
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day4, &env, MSTD_TEST_PARAMS_NONE))
@@ -221,7 +221,7 @@ main ()
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "4/input/in.txt";
+    const char fname_in[] = "2026/4/input/in.txt";
 
     int res_part_1;
     mstd_arr (char) chbuf = NULL;

@@ -6,53 +6,34 @@ endif
 # Warn about unset variables
 MAKEFLAGS += --warn-undefined-variables
 
-OUTDIR = .out
-CFLAGS = -I $(CURDIR) \
--std=c11 \
--Wpedantic \
--pedantic-errors \
--Wall \
--Wextra \
--Werror \
--O0 \
--g \
--ggdb \
--fsanitize=undefined \
--fsanitize=shift \
--fsanitize=shift-exponent \
--fsanitize=shift-base \
--fsanitize=integer-divide-by-zero \
--fsanitize=unreachable \
--fsanitize=vla-bound \
--fsanitize=null \
--fsanitize=signed-integer-overflow \
--fsanitize=bounds \
--fsanitize=alignment \
--fsanitize=object-size \
--fsanitize=float-divide-by-zero \
--fsanitize=float-cast-overflow \
--fsanitize=nonnull-attribute \
--fsanitize=returns-nonnull-attribute \
--fsanitize=bool \
--fsanitize=enum \
--fsanitize=vptr \
--fsanitize=pointer-overflow \
--fsanitize=builtin \
--fsanitize=address \
--fsanitize-address-use-after-scope \
--fsanitize=pointer-compare \
--fsanitize=pointer-subtract \
--fsanitize=leak
+# Configure cbuild
+OUTDIR=.out
+CC=cc
+C_STANDARD=c11
+BUILD_TYPE=DEBUG
+C_SAFEGUARDS=ON
+C_SANITIZERS=ASAN
 
-$(OUTDIR)/%.o : $(CURDIR)/%.c
-	mkdir -p $(@D)
-	$(CC) $(CFLAGS) -fPIC -c -o $@ $<
+include $(CURDIR)/cbuild/build.mk
 
-$(OUTDIR)/% : $(OUTDIR)/%.o
+CFLAGS += -I $(CURDIR)
+
+########
+# 2026 #
+########
+
+$(OUTDIR)/2026/%/main: $(OUTDIR)/2026/%/main.o
 	$(CC) $(CFLAGS) -o $@ $<
 
-day% : $(OUTDIR)/%/main
+SOLUTIONS_2026=$(wildcard $(CURDIR)/2026/*)
+TARGETS_SOLUTIONS_2026=$(SOLUTIONS_2026:$(CURDIR)/2026/%=aoc/2026/%)
+
+aoc/2026/%: $(OUTDIR)/2026/%/main
+	$(info Testing solution for 2026 day $*)
 	$<
+
+aoc/2026: $(TARGETS_SOLUTIONS_2026)
+	$(info All solutions for 2026 pass!)
 
 # Keep intermediate files
 .SECONDARY:

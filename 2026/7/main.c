@@ -64,13 +64,13 @@ struct Location
 };
 typedef struct Location Location;
 
-_Bool
+static _Bool
 is_loc_desc (char c)
 {
     return c >= 'A' && c <= 'Z';
 }
 
-int
+static int
 mstd_view_cmp (const void *l, const void *r)
 {
     CHECK_NONNULL (l);
@@ -96,7 +96,7 @@ mstd_view_cmp (const void *l, const void *r)
     return vw_l_len < vw_r_len;
 }
 
-int
+static int
 location_cmp (const void *l, const void *r)
 {
     CHECK_NONNULL (l);
@@ -108,7 +108,7 @@ location_cmp (const void *l, const void *r)
     return mstd_view_cmp (&(loc_l->desc), &(loc_r->desc));
 }
 
-const char *
+static const char *
 skip_space (const char *ptr, const char *end)
 {
     CHECK_NONNULL (ptr);
@@ -122,11 +122,12 @@ skip_space (const char *ptr, const char *end)
     return ptr;
 }
 
-mstd_view
+static mstd_view
 parse_descriptor (const char *start, const char *end, size_t *count)
 {
     CHECK_NONNULL (start);
     CHECK_NONNULL (end);
+    assert (start <= end);
 
     const char *ptr = start;
     while (ptr < end && is_loc_desc (*ptr))
@@ -136,7 +137,7 @@ parse_descriptor (const char *start, const char *end, size_t *count)
 
     assert (ptr <= end);
 
-    size_t desc_len = ptr - start;
+    size_t desc_len = (size_t)(ptr - start);
     if (count != NULL)
         {
             *count = desc_len;
@@ -145,7 +146,7 @@ parse_descriptor (const char *start, const char *end, size_t *count)
     return mstd_view_new (char, start, desc_len);
 }
 
-Coordinates
+static Coordinates
 parse_coordinates (const char *start, const char *end, size_t *count)
 {
     CHECK_NONNULL (start);
@@ -184,7 +185,7 @@ parse_coordinates (const char *start, const char *end, size_t *count)
     return (Coordinates){ .x = x, .y = y };
 }
 
-void
+static void
 dump_location (Location loc)
 {
     switch (loc.kind)
@@ -209,20 +210,22 @@ dump_location (Location loc)
                 (int)loc.mid.desc_l.count, (const char *)loc.mid.desc_l.data,
                 (int)loc.mid.desc_r.count, (const char *)loc.mid.desc_r.data);
             break;
+        default:
+            CHECK_NONNULL (NULL);
         }
 }
 
-mstd_arr (Location) parse_locations (mstd_view *lbuf, size_t lcount)
+static mstd_arr (Location) parse_locations (mstd_view *lbuf, size_t lcount)
 {
     mstd_arr (Location) locations = mstd_arr_new (Location, default_alloc ());
     CHECK_NONNULL (locations);
 
-    for (size_t i = 0; i < lcount; ++i)
+    for (size_t l = 0; l < lcount; ++l)
         {
             locations = mstd_arr_fit (locations, 1);
             CHECK_NONNULL (locations);
 
-            mstd_view line = lbuf[i];
+            mstd_view line = lbuf[l];
 
             const char *line_start = mstd_view_front (line);
             const char *line_end = line_start + mstd_view_len (line);
@@ -365,7 +368,7 @@ mstd_arr (Location) parse_locations (mstd_view *lbuf, size_t lcount)
     return locations;
 }
 
-Location *
+static Location *
 get_first_recipe (Location *locations, size_t locations_count, mstd_view desc)
 {
     Location mock = { .desc = desc };
@@ -379,7 +382,7 @@ get_first_recipe (Location *locations, size_t locations_count, mstd_view desc)
     return first_recipe;
 }
 
-Location *
+static Location *
 get_next_recipe (Location *locations, size_t locations_count, mstd_view desc)
 {
     Location mock = { .desc = desc };
@@ -392,7 +395,7 @@ get_next_recipe (Location *locations, size_t locations_count, mstd_view desc)
     return last_recipe;
 }
 
-mstd_view *
+static mstd_view *
 find_in_eval_stack (mstd_view *stack, size_t stack_len, mstd_view desc)
 {
     for (size_t i = 0; i < stack_len; ++i)
@@ -406,7 +409,7 @@ find_in_eval_stack (mstd_view *stack, size_t stack_len, mstd_view desc)
     return NULL;
 }
 
-Coordinates
+static Coordinates
 solve (Location *locations, size_t locations_count, Location *expr)
 {
     CHECK_NONNULL (locations);
@@ -562,7 +565,7 @@ solve (Location *locations, size_t locations_count, Location *expr)
     return res;
 }
 
-Coordinates
+static Coordinates
 part_1 (mstd_view *lbuf, size_t lcount)
 {
     CHECK_NONNULL (lbuf);
@@ -599,7 +602,7 @@ part_1 (mstd_view *lbuf, size_t lcount)
     return res;
 }
 
-Coordinates
+static Coordinates
 part_2 (mstd_view *lbuf, size_t lcount)
 {
 
@@ -672,8 +675,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "7/test/part_1/in1.txt";
-    const char fname_out[] = "7/test/part_1/out1.txt";
+    const char fname_in[] = "2026/7/test/part_1/in1.txt";
+    const char fname_out[] = "2026/7/test/part_1/out1.txt";
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
     MSTD_MACRO_UNUSED_VAR (fname_out);
@@ -684,15 +687,17 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 MSTD_TEST_SUITE (day7, simple_presuite, simple_postsuite, part_1_input_1);
 
 int
-main ()
+main (void)
 {
+    (void)(dump_location);
+
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day7, &env, MSTD_TEST_PARAMS_NONE))
         {
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "7/input/in.txt";
+    const char fname_in[] = "2026/7/input/in.txt";
 
     MSTD_MACRO_UNUSED_VAR (fname_in);
 

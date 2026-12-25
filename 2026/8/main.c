@@ -27,7 +27,7 @@ struct Input
 };
 typedef struct Input Input;
 
-Input
+static Input
 parse_input (mstd_view *lbuf, size_t lcount)
 {
     CHECK_NONNULL (lbuf);
@@ -58,7 +58,7 @@ parse_input (mstd_view *lbuf, size_t lcount)
             ++ptr;
         }
     assert (ptr <= end);
-    res.seed = mstd_view_new (char, seed_start, ptr - seed_start);
+    res.seed = mstd_view_new (char, seed_start, (size_t)(ptr - seed_start));
 
     mstd_view pass_start_line = lbuf[1];
 
@@ -82,7 +82,7 @@ parse_input (mstd_view *lbuf, size_t lcount)
     CHECK_NEQ (0, pass_start_len);
 
     assert (pass_start > 0);
-    res.pass_start = pass_start;
+    res.pass_start = (uint64_t)pass_start;
 
     mstd_view pass_len_line = lbuf[2];
 
@@ -106,19 +106,19 @@ parse_input (mstd_view *lbuf, size_t lcount)
     CHECK_NEQ (0, pass_len_len);
 
     assert (pass_len > 0);
-    res.pass_len = pass_len;
+    res.pass_len = (uint64_t)pass_len;
 
     return res;
 }
 
-uint64_t
+static uint64_t
 seq_last (mstd_view seed, uint64_t step)
 {
     uint64_t sum_of_step_len = step * (1 + step) / 2;
     return mstd_view_len (seed) + sum_of_step_len;
 }
 
-uint64_t
+static uint64_t
 isqrt (uint64_t n)
 {
     uint64_t lo = 0;
@@ -137,7 +137,7 @@ isqrt (uint64_t n)
     return lo;
 }
 
-uint64_t
+static uint64_t
 seq_num_to_step (mstd_view seed, uint64_t idx)
 {
     uint64_t seed_len = mstd_view_len (seed);
@@ -156,7 +156,7 @@ seq_num_to_step (mstd_view seed, uint64_t idx)
     return step;
 }
 
-char
+static char
 seq (mstd_view seed, uint64_t num)
 {
     const size_t seed_len = mstd_view_len (seed);
@@ -172,7 +172,7 @@ seq (mstd_view seed, uint64_t num)
     return *(const char *)mstd_view_at (seed, idx - 1);
 }
 
-mstd_arr (char) solve (Input in)
+static mstd_arr (char) solve (Input in)
 {
     mstd_arr (char) res = mstd_arr_new (char, default_alloc ());
     CHECK_NONNULL (res);
@@ -187,14 +187,14 @@ mstd_arr (char) solve (Input in)
     return res;
 }
 
-mstd_arr (char) part_1 (mstd_view *lbuf, size_t lcount)
+static mstd_arr (char) part_1 (mstd_view *lbuf, size_t lcount)
 {
     Input in = parse_input (lbuf, lcount);
 
     return solve (in);
 }
 
-mstd_arr (char) part_2 (mstd_view *lbuf, size_t lcount)
+static mstd_arr (char) part_2 (mstd_view *lbuf, size_t lcount)
 {
     Input in = parse_input (lbuf, lcount);
 
@@ -281,8 +281,8 @@ MSTD_TEST (part_1_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "8/test/part_1/in1.txt";
-    const char fname_out[] = "8/test/part_1/out1.txt";
+    const char fname_in[] = "2026/8/test/part_1/in1.txt";
+    const char fname_out[] = "2026/8/test/part_1/out1.txt";
 
     test_part_1 (fname_in, fname_out);
 }
@@ -291,8 +291,8 @@ MSTD_TEST (part_2_input_1, simple_pretest, simple_posttest)
 {
     MSTD_MACRO_UNUSED_VAR (env);
 
-    const char fname_in[] = "8/test/part_2/in1.txt";
-    const char fname_out[] = "8/test/part_2/out1.txt";
+    const char fname_in[] = "2026/8/test/part_2/in1.txt";
+    const char fname_out[] = "2026/8/test/part_2/out1.txt";
 
     test_part_2 (fname_in, fname_out);
 }
@@ -301,7 +301,7 @@ MSTD_TEST_SUITE (day8, simple_presuite, simple_postsuite, part_1_input_1,
                  part_2_input_1);
 
 int
-main ()
+main (void)
 {
     SimpleEnv env = { 0 };
     if (0 != mstd_test_suite_run (day8, &env, MSTD_TEST_PARAMS_NONE))
@@ -309,7 +309,7 @@ main ()
             return EXIT_FAILURE;
         }
 
-    const char fname_in[] = "8/input/in.txt";
+    const char fname_in[] = "2026/8/input/in.txt";
 
     mstd_arr (char) res_part_1 = NULL;
     MSTD_MACRO_SCOPE_FIN_ONLY (mstd_arr_delete (res_part_1))
